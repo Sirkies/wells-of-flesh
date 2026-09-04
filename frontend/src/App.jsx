@@ -10,8 +10,6 @@ const STAT_FIELDS = [
   'gnosis',
   'calculation',
   'reception',
-  'damage',
-  'armorClass',
   'health',
 ]
 
@@ -89,22 +87,9 @@ function App() {
               ))}
             </ul>
 
-            <h3>Organoids</h3>
-            {character.organoids.length === 0 ? (
-              <p>None</p>
-            ) : (
-              <ul className="organoid-list">
-                {character.organoids.map((organoid) => (
-                  <li key={organoid.id}>
-                    Organoid #{organoid.id} (health: {organoid.health},{' '}
-                    {organoid.active ? 'active' : 'frozen'})
-                  </li>
-                ))}
-              </ul>
-            )}
-
             <OrganoidGrid
               characterId={character.id}
+              organoids={character.organoids}
               onUpdated={loadCharacters}
               onError={setError}
             />

@@ -11,6 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
+data class CreateCharacterRequest(val name: String)
+data class AddOrganoidRequest(val x: Int, val y: Int, val statValue: Int)
+data class UpdateOrganoidRequest(val statValue: Int)
+
 @RestController
 @RequestMapping("/api/characters")
 class CharacterBuilderController(private val characterBuilderService: CharacterBuilderService) {
@@ -28,8 +32,8 @@ class CharacterBuilderController(private val characterBuilderService: CharacterB
     }
 
     @PostMapping
-    fun createCharacter(@RequestBody character: Character): Boolean {
-        return characterBuilderService.createCharacter(character)
+    fun createCharacter(@RequestBody request: CreateCharacterRequest): Character {
+        return characterBuilderService.createCharacter(request.name)
     }
 
     @PostMapping("/{characterId}/delete")
@@ -38,19 +42,28 @@ class CharacterBuilderController(private val characterBuilderService: CharacterB
     }
 
     @PostMapping("/{characterId}/organoids")
-    fun addOrganoid(@PathVariable characterId: Int, @RequestBody organoid: Organoid): ResponseEntity<Organoid> {
-        val created = characterBuilderService.addOrganoid(characterId, organoid)
-            ?: return ResponseEntity.notFound().build()
+    fun addOrganoid(
+        @PathVariable characterId: Int,
+        @RequestBody request: AddOrganoidRequest,
+    ): ResponseEntity<Organoid> {
+        val created = characterBuilderService.addOrganoid(characterId, request.x, request.y, request.statValue)
+            ?: return ResponseEntity.badRequest().build()
         return ResponseEntity.ok(created)
     }
 
-    @PostMapping("/{characterId}/organoids/remove")
-    fun removeOrganoid(@PathVariable characterId: Int, @RequestBody organoid: Organoid): Boolean {
-        return characterBuilderService.removeOrganoid(characterId, organoid)
+    @PostMapping("/{characterId}/organoids/{organoidId}/update")
+    fun updateOrganoid(
+        @PathVariable characterId: Int,
+        @PathVariable organoidId: Long,
+        @RequestBody request: UpdateOrganoidRequest,
+    ): ResponseEntity<Organoid> {
+        val updated = characterBuilderService.updateOrganoidStat(characterId, organoidId, request.statValue)
+            ?: return ResponseEntity.badRequest().build()
+        return ResponseEntity.ok(updated)
     }
 
-    @PostMapping("/{characterId}/organoids/freeze")
-    fun freezeOrganoid(@PathVariable characterId: Int, @RequestBody organoid: Organoid): Boolean {
-        return characterBuilderService.freezeOrganoid(characterId, organoid)
+    @PostMapping("/{characterId}/organoids/{organoidId}/remove")
+    fun removeOrganoid(@PathVariable characterId: Int, @PathVariable organoidId: Long): Boolean {
+        return characterBuilderService.removeOrganoid(characterId, organoidId)
     }
 }

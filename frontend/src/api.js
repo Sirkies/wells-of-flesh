@@ -12,17 +12,7 @@ export async function createCharacter(name) {
   const response = await fetch(BASE_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name,
-      power: 0,
-      impulse: 0,
-      coordination: 0,
-      gnosis: 0,
-      calculation: 0,
-      reception: 0,
-      damage: 0,
-      armorClass: 0,
-    }),
+    body: JSON.stringify({ name }),
   })
   if (!response.ok) {
     throw new Error(`Failed to create character: ${response.status}`)
@@ -40,11 +30,11 @@ export async function deleteCharacter(characterId) {
   return response.json()
 }
 
-export async function addOrganoid(characterId, organoid) {
+export async function addOrganoid(characterId, x, y, statValue) {
   const response = await fetch(`${BASE_URL}/${characterId}/organoids`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(organoid),
+    body: JSON.stringify({ x, y, statValue }),
   })
   if (!response.ok) {
     throw new Error(`Failed to add organoid: ${response.status}`)
@@ -52,11 +42,21 @@ export async function addOrganoid(characterId, organoid) {
   return response.json()
 }
 
-export async function removeOrganoid(characterId, organoid) {
-  const response = await fetch(`${BASE_URL}/${characterId}/organoids/remove`, {
+export async function updateOrganoid(characterId, organoidId, statValue) {
+  const response = await fetch(`${BASE_URL}/${characterId}/organoids/${organoidId}/update`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(organoid),
+    body: JSON.stringify({ statValue }),
+  })
+  if (!response.ok) {
+    throw new Error(`Failed to update organoid: ${response.status}`)
+  }
+  return response.json()
+}
+
+export async function removeOrganoid(characterId, organoidId) {
+  const response = await fetch(`${BASE_URL}/${characterId}/organoids/${organoidId}/remove`, {
+    method: 'POST',
   })
   if (!response.ok) {
     throw new Error(`Failed to remove organoid: ${response.status}`)

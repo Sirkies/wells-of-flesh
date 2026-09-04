@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { addOrganoid, removeOrganoid } from './api'
+import { addOrganoid, removeOrganoid, updateOrganoid } from './api'
 
-const GRID_SIZE = 6
+const VIEW_SIZE = 9
+const OFFSET = 4
+const MAX_ORGANOIDS = 5
 
 const STAT_BY_NUMBER = {
   1: 'power',
@@ -12,49 +13,42 @@ const STAT_BY_NUMBER = {
   6: 'reception',
 }
 
-function isActiveCell(row, col) {
-  const inColumn3 = col === 3 && row >= 2 && row <= 5
-  const inRow3 = row === 3 && col >= 2 && col <= 4
-  return inColumn3 || inRow3
+function isNeighbor(x1, y1, x2, y2) {
+  const dx = Math.abs(x1 - x2)
+  const dy = Math.abs(y1 - y2)
+  return dx <= 1 && dy <= 1 && !(dx === 0 && dy === 0)
 }
 
-function cellKey(row, col) {
-  return `${row}-${col}`
-}
+export function OrganoidGrid({ characterId, organoids, onUpdated, onError }) {
+  const cells = Array.from({ length: VIEW_SIZE }, (_, row) => row)
 
-function organoidPayloadFor(statNumber) {
-  const payload = { damage: 0, armorClass: 0 }
-  for (const statName of Object.values(STAT_BY_NUMBER)) {
-    payload[statName] = 0
+  function organoidAt(x, y) {
+    return organoids.find((o) => o.x === x && o.y === y)
   }
-  payload[STAT_BY_NUMBER[statNumber]] = 1
-  return payload
-}
 
-export function OrganoidGrid({ characterId, onUpdated, onError }) {
-  const [slots, setSlots] = useState({})
-  const rows = Array.from({ length: GRID_SIZE }, (_, i) => i + 1)
-  const cols = Array.from({ length: GRID_SIZE }, (_, i) => i + 1)
+  function isValidPlacement(x, y) {
+    if (organoids.length >= MAX_ORGANOIDS) return false
+    if (organoidAt(x, y)) return false
+    return organoids.some((o) => isNeighbor(o.x, o.y, x, y))
+  }
 
-  async function handleSelect(key, rawValue) {
-    const newValue = rawValue === '' ? null : Number(rawValue)
-    const existing = slots[key]
-
+  async function handleOccupiedChange(organoid, rawValue) {
     try {
-      if (existing) {
-        await removeOrganoid(characterId, { id: existing.organoidId })
-        setSlots((prev) => {
-          const next = { ...prev }
-          delete next[key]
-          return next
-        })
+      if (rawValue === 'remove') {
+        await removeOrganoid(characterId, organoid.id)
+      } else {
+        await updateOrganoid(characterId, organoid.id, Number(rawValue))
       }
+      onUpdated()
+    } catch (err) {
+      onError(err.message)
+    }
+  }
 
-      if (newValue) {
-        const created = await addOrganoid(characterId, organoidPayloadFor(newValue))
-        setSlots((prev) => ({ ...prev, [key]: { organoidId: created.id, value: newValue } }))
-      }
-
+  async function handleEmptyChange(x, y, rawValue) {
+    if (rawValue === '') return
+    try {
+      await addOrganoid(characterId, x, y, Number(rawValue))
       onUpdated()
     } catch (err) {
       onError(err.message)
@@ -64,26 +58,56 @@ export function OrganoidGrid({ characterId, onUpdated, onError }) {
   return (
     <div className="organoid-grid-wrapper">
       <div className="organoid-grid">
-        {rows.map((row) =>
-          cols.map((col) => {
-            const key = cellKey(row, col)
-            if (!isActiveCell(row, col)) {
-              return <div key={key} className="grid-cell" />
+        {cells.map((row) =>
+          cells.map((col) => {
+            const x = col - OFFSET
+            const y = row - OFFSET
+            const key = `${x}-${y}`
+            const organoid = organoidAt(x, y)
+
+            if (organoid) {
+              return (
+                <div key={key} className="grid-cell-wrapper">
+                  <select
+                    className={`grid-cell active${organoid.isRed ? ' red' : ''}`}
+                    value={organoid.statValue}
+                    onChange={(event) => handleOccupiedChange(organoid, event.target.value)}
+                  >
+                    {Object.entries(STAT_BY_NUMBER).map(([number, statName]) => (
+                      <option key={number} value={number}>
+                        {number}: {statName}
+                      </option>
+                    ))}
+                    {!organoid.isRed && <option value="remove">remove</option>}
+                  </select>
+                  <span className="cell-health">HP {organoid.health}</span>
+                </div>
+              )
             }
+
+            if (isValidPlacement(x, y)) {
+              return (
+                <div key={key} className="grid-cell-wrapper">
+                  <select
+                    className="grid-cell active"
+                    value=""
+                    onChange={(event) => handleEmptyChange(x, y, event.target.value)}
+                  >
+                    <option value="">-</option>
+                    {Object.entries(STAT_BY_NUMBER).map(([number, statName]) => (
+                      <option key={number} value={number}>
+                        {number}: {statName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )
+            }
+
             return (
-              <select
-                key={key}
-                className="grid-cell active"
-                value={slots[key]?.value ?? ''}
-                onChange={(event) => handleSelect(key, event.target.value)}
-              >
-                <option value="">-</option>
-                {Object.entries(STAT_BY_NUMBER).map(([number, statName]) => (
-                  <option key={number} value={number}>
-                    {number}: {statName}
-                  </option>
-                ))}
-              </select>
+              <div key={key} className="grid-cell-wrapper">
+                <div className="grid-cell" />
+              </div>
             )
           }),
         )}
@@ -94,6 +118,7 @@ export function OrganoidGrid({ characterId, onUpdated, onError }) {
             {number}: {statName}
           </li>
         ))}
+        <li>{organoids.length}/{MAX_ORGANOIDS} organoids placed</li>
       </ul>
     </div>
   )

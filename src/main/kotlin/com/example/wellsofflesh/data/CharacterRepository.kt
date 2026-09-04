@@ -3,14 +3,26 @@ package com.example.wellsofflesh.data
 import com.example.wellsofflesh.entities.Character
 import com.example.wellsofflesh.entities.Organoid
 import org.springframework.stereotype.Repository
+import kotlin.math.abs
+
+private const val MAX_ORGANOIDS = 5
 
 @Repository
 class CharacterRepository(private val jpaRepository: CharacterJpaRepository) {
 
-    fun createCharacter(character: Character): Boolean {
+    fun createCharacter(name: String): Character {
+        val character = Character(
+            name = name,
+            power = 0,
+            impulse = 0,
+            coordination = 0,
+            gnosis = 0,
+            calculation = 0,
+            reception = 0,
+        )
+        character.organoids.add(Organoid(x = 0, y = 0, statValue = 1, isRed = true))
         character.recalculateStats()
-        jpaRepository.save(character)
-        return true
+        return jpaRepository.save(character)
     }
 
     fun deleteCharacter(characterId: Int): Boolean {
@@ -30,30 +42,43 @@ class CharacterRepository(private val jpaRepository: CharacterJpaRepository) {
         return jpaRepository.findAll()
     }
 
-    fun addOrganoid(characterId: Int, organoid: Organoid): Organoid? {
+    fun addOrganoid(characterId: Int, x: Int, y: Int, statValue: Int): Organoid? {
+        if (statValue !in 1..6) return null
         val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return null
-        character.organoids.add(organoid)
+        if (character.organoids.size >= MAX_ORGANOIDS) return null
+        if (character.organoids.any { it.x == x && it.y == y }) return null
+        val isAdjacent = character.organoids.any { isNeighbor(it.x, it.y, x, y) }
+        if (!isAdjacent) return null
+
+        character.organoids.add(Organoid(x = x, y = y, statValue = statValue, isRed = false))
         character.recalculateStats()
         val saved = jpaRepository.save(character)
         return saved.organoids.last()
     }
 
-    fun removeOrganoid(characterId: Int, organoid: Organoid): Boolean {
-        val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return false
-        val removed = character.organoids.removeIf { it.id != null && it.id == organoid.id }
-        if (removed) {
-            character.recalculateStats()
-            jpaRepository.save(character)
-        }
-        return removed
+    fun updateOrganoidStat(characterId: Int, organoidId: Long, statValue: Int): Organoid? {
+        if (statValue !in 1..6) return null
+        val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return null
+        val target = character.organoids.find { it.id == organoidId } ?: return null
+        target.statValue = statValue
+        character.recalculateStats()
+        val saved = jpaRepository.save(character)
+        return saved.organoids.find { it.id == organoidId }
     }
 
-    fun setOrganoidActive(characterId: Int, organoid: Organoid): Boolean {
+    fun removeOrganoid(characterId: Int, organoidId: Long): Boolean {
         val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return false
-        val target = character.organoids.find { it.id != null && it.id == organoid.id } ?: return false
-        target.active = organoid.active
+        val target = character.organoids.find { it.id == organoidId } ?: return false
+        if (target.isRed) return false
+        character.organoids.remove(target)
         character.recalculateStats()
         jpaRepository.save(character)
         return true
+    }
+
+    private fun isNeighbor(x1: Int, y1: Int, x2: Int, y2: Int): Boolean {
+        val dx = abs(x1 - x2)
+        val dy = abs(y1 - y2)
+        return dx <= 1 && dy <= 1 && !(dx == 0 && dy == 0)
     }
 }

@@ -8,9 +8,8 @@ import org.springframework.stereotype.Service
 @Service
 class CharacterBuilderService(private val characterRepository: CharacterRepository) {
 
-
-    fun createCharacter(character: Character): Boolean {
-        return characterRepository.createCharacter(character)
+    fun createCharacter(name: String): Character {
+        return characterRepository.createCharacter(name)
     }
 
     fun deleteCharacter(characterId: Int): Boolean {
@@ -25,17 +24,15 @@ class CharacterBuilderService(private val characterRepository: CharacterReposito
         return characterRepository.getAllCharacters()
     }
 
-    fun addOrganoid(characterId: Int, organoid: Organoid): Organoid? {
-        return characterRepository.addOrganoid(characterId, organoid)
+    fun addOrganoid(characterId: Int, x: Int, y: Int, statValue: Int): Organoid? {
+        return characterRepository.addOrganoid(characterId, x, y, statValue)
     }
 
-    fun removeOrganoid(characterId: Int, organoid: Organoid): Boolean {
-        return characterRepository.removeOrganoid(characterId, organoid)
+    fun updateOrganoidStat(characterId: Int, organoidId: Long, statValue: Int): Organoid? {
+        return characterRepository.updateOrganoidStat(characterId, organoidId, statValue)
     }
 
-    fun freezeOrganoid(characterId: Int, organoid: Organoid): Boolean {
-        return characterRepository.setOrganoidActive(characterId, organoid)
+    fun removeOrganoid(characterId: Int, organoidId: Long): Boolean {
+        return characterRepository.removeOrganoid(characterId, organoidId)
     }
-
-
 }
