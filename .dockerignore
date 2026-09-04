@@ -1,0 +1,8 @@
+.git
+.gradle
+.idea
+build
+logs
+identifier.sqlite.wellsOfFlesh
+frontend/node_modules
+frontend/dist
