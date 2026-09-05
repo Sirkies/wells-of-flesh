@@ -35,4 +35,16 @@ class CharacterBuilderService(private val characterRepository: CharacterReposito
     fun removeOrganoid(characterId: Int, organoidId: Long): Boolean {
         return characterRepository.removeOrganoid(characterId, organoidId)
     }
+
+    fun lockDiagonalChoice(
+        characterId: Int,
+        firstX: Int,
+        firstY: Int,
+        secondX: Int,
+        secondY: Int,
+        targetX: Int,
+        targetY: Int,
+    ): Character? {
+        return characterRepository.lockDiagonalChoice(characterId, firstX, firstY, secondX, secondY, targetX, targetY)
+    }
 }

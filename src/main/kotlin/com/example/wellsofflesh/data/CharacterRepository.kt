@@ -76,6 +76,21 @@ class CharacterRepository(private val jpaRepository: CharacterJpaRepository) {
         return true
     }
 
+    fun lockDiagonalChoice(
+        characterId: Int,
+        firstX: Int,
+        firstY: Int,
+        secondX: Int,
+        secondY: Int,
+        targetX: Int,
+        targetY: Int,
+    ): Character? {
+        val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return null
+        if (!character.lockDiagonalChoice(firstX, firstY, secondX, secondY, targetX, targetY)) return null
+        character.recalculateStats()
+        return jpaRepository.save(character)
+    }
+
     private fun isNeighbor(x1: Int, y1: Int, x2: Int, y2: Int): Boolean {
         val dx = abs(x1 - x2)
         val dy = abs(y1 - y2)

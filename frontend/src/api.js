@@ -63,3 +63,15 @@ export async function removeOrganoid(characterId, organoidId) {
   }
   return response.json()
 }
+
+export async function lockDiagonalChoice(characterId, choice) {
+  const response = await fetch(`${BASE_URL}/${characterId}/diagonal-choices`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(choice),
+  })
+  if (!response.ok) {
+    throw new Error(`Failed to lock diagonal choice: ${response.status}`)
+  }
+  return response.json()
+}

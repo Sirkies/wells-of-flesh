@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { createCharacter, deleteCharacter, fetchCharacters } from './api'
+import { createCharacter, deleteCharacter, fetchCharacters, lockDiagonalChoice } from './api'
+import { DiagonalChoiceDialog } from './DiagonalChoiceDialog'
 import { OrganoidGrid } from './OrganoidGrid'
 import './App.css'
 
@@ -13,10 +14,28 @@ const STAT_FIELDS = [
   'health',
 ]
 
+function choiceKey(characterId, pending) {
+  return `${characterId}:${pending.firstX},${pending.firstY}-${pending.secondX},${pending.secondY}`
+}
+
+/** The first unanswered diagonal synergy the player has not put off. */
+function findActiveChoice(characters, deferred) {
+  for (const character of characters) {
+    const pending = (character.pendingDiagonalChoices ?? []).find(
+      (candidate) => !deferred.has(choiceKey(character.id, candidate)),
+    )
+    if (pending) {
+      return { character, pending }
+    }
+  }
+  return null
+}
+
 function App() {
   const [characters, setCharacters] = useState([])
   const [newName, setNewName] = useState('')
   const [error, setError] = useState(null)
+  const [deferredChoices, setDeferredChoices] = useState(() => new Set())
 
   function loadCharacters() {
     fetchCharacters()
@@ -50,6 +69,28 @@ function App() {
       setError(err.message)
     }
   }
+
+  async function handleChooseDiagonal(character, pending, option) {
+    try {
+      await lockDiagonalChoice(character.id, {
+        firstX: pending.firstX,
+        firstY: pending.firstY,
+        secondX: pending.secondX,
+        secondY: pending.secondY,
+        targetX: option.x,
+        targetY: option.y,
+      })
+      loadCharacters()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  function handleDeferDiagonal(character, pending) {
+    setDeferredChoices((current) => new Set(current).add(choiceKey(character.id, pending)))
+  }
+
+  const activeChoice = findActiveChoice(characters, deferredChoices)
 
   return (
     <div className="page">
@@ -90,12 +131,24 @@ function App() {
             <OrganoidGrid
               characterId={character.id}
               organoids={character.organoids}
+              strengthenedCells={character.strengthenedCells}
               onUpdated={loadCharacters}
               onError={setError}
             />
           </li>
         ))}
       </ul>
+
+      {activeChoice && (
+        <DiagonalChoiceDialog
+          characterName={activeChoice.character.name}
+          pending={activeChoice.pending}
+          onChoose={(option) =>
+            handleChooseDiagonal(activeChoice.character, activeChoice.pending, option)
+          }
+          onDefer={() => handleDeferDiagonal(activeChoice.character, activeChoice.pending)}
+        />
+      )}
     </div>
   )
 }

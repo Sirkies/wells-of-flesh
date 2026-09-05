@@ -19,11 +19,23 @@ function isNeighbor(x1, y1, x2, y2) {
   return dx <= 1 && dy <= 1 && !(dx === 0 && dy === 0)
 }
 
-export function OrganoidGrid({ characterId, organoids, onUpdated, onError }) {
+export function OrganoidGrid({
+  characterId,
+  organoids,
+  strengthenedCells = [],
+  onUpdated,
+  onError,
+}) {
   const cells = Array.from({ length: VIEW_SIZE }, (_, row) => row)
 
   function organoidAt(x, y) {
     return organoids.find((o) => o.x === x && o.y === y)
+  }
+
+  /** How many extra times diagonal synergies make this cell count. */
+  function bonusAt(x, y) {
+    const strengthened = strengthenedCells.find((cell) => cell.x === x && cell.y === y)
+    return strengthened ? strengthened.bonus : 0
   }
 
   function isValidPlacement(x, y) {
@@ -66,10 +78,13 @@ export function OrganoidGrid({ characterId, organoids, onUpdated, onError }) {
             const organoid = organoidAt(x, y)
 
             if (organoid) {
+              const bonus = bonusAt(x, y)
               return (
                 <div key={key} className="grid-cell-wrapper">
                   <select
-                    className={`grid-cell active${organoid.isRed ? ' red' : ''}`}
+                    className={`grid-cell active${organoid.isRed ? ' red' : ''}${
+                      bonus > 0 ? ' strengthened' : ''
+                    }`}
                     value={organoid.statValue}
                     onChange={(event) => handleOccupiedChange(organoid, event.target.value)}
                   >
@@ -80,7 +95,15 @@ export function OrganoidGrid({ characterId, organoids, onUpdated, onError }) {
                     ))}
                     {!organoid.isRed && <option value="remove">remove</option>}
                   </select>
-                  <span className="cell-health">HP {organoid.health}</span>
+                  <span className="cell-health">
+                    HP {organoid.health}
+                    {bonus > 0 && (
+                      <span className="cell-bonus" title="Strengthened by a diagonal synergy">
+                        {' '}
+                        &times;{bonus + 1}
+                      </span>
+                    )}
+                  </span>
                 </div>
               )
             }

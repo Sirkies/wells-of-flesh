@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.OneToMany
+import jakarta.persistence.Transient
 import kotlin.math.abs
 
 @Entity
@@ -24,7 +25,10 @@ class Character(
     var health: Int = 0,
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
     @JoinColumn(name = "character_id")
-    var organoids: MutableList<Organoid> = mutableListOf()) {
+    var organoids: MutableList<Organoid> = mutableListOf(),
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
+    @JoinColumn(name = "character_id")
+    var diagonalChoices: MutableList<DiagonalChoice> = mutableListOf()) {
 
     companion object {
         val STAT_BY_VALUE = mapOf(
@@ -37,6 +41,44 @@ class Character(
         )
     }
 
+    /** A same-value diagonal pair together with the organoids at the ends of its diagonal. */
+    private class DiagonalSynergy(
+        val first: Organoid,
+        val second: Organoid,
+        val options: List<Organoid>,
+    )
+
+    /**
+     * Diagonal synergies still waiting on the player: both ends of the diagonal
+     * are occupied and no choice has been locked in yet.
+     */
+    @get:Transient
+    val pendingDiagonalChoices: List<PendingDiagonalChoice>
+        get() = diagonalSynergies()
+            .filter { it.options.size > 1 && resolveTarget(it) == null }
+            .map { synergy ->
+                PendingDiagonalChoice(
+                    firstX = synergy.first.x,
+                    firstY = synergy.first.y,
+                    secondX = synergy.second.x,
+                    secondY = synergy.second.y,
+                    statValue = synergy.first.statValue,
+                    stat = STAT_BY_VALUE[synergy.first.statValue],
+                    options = synergy.options.map {
+                        DiagonalChoiceOption(it.x, it.y, it.statValue, STAT_BY_VALUE[it.statValue])
+                    },
+                )
+            }
+
+    /** Organoids currently strengthened by a diagonal synergy, and by how much. */
+    @get:Transient
+    val strengthenedCells: List<StrengthenedCell>
+        get() = diagonalSynergies()
+            .mapNotNull { resolveTarget(it) }
+            .groupingBy { it.x to it.y }
+            .eachCount()
+            .map { (cell, bonus) -> StrengthenedCell(cell.first, cell.second, bonus) }
+
     fun recalculateStats() {
         val counts = mutableMapOf(
             "power" to 0, "coordination" to 0, "impulse" to 0,
@@ -48,6 +90,8 @@ class Character(
             counts[statName] = counts.getValue(statName) + 1
         }
 
+        // Orthogonal synergy: touching dice of the same value count as if one
+        // extra die of that value sat on the board.
         for (i in organoids.indices) {
             for (j in i + 1 until organoids.size) {
                 val a = organoids[i]
@@ -57,6 +101,16 @@ class Character(
                     counts[statName] = counts.getValue(statName) + 1
                 }
             }
+        }
+
+        // Diagonal synergy: a same-value diagonal pair strengthens not itself but
+        // the die sitting at one end of its diagonal, which then counts twice.
+        // Only one of the two ends may be strengthened, so while both are
+        // occupied and the choice has not been made, the synergy grants nothing.
+        for (synergy in diagonalSynergies()) {
+            val target = resolveTarget(synergy) ?: continue
+            val statName = STAT_BY_VALUE[target.statValue] ?: continue
+            counts[statName] = counts.getValue(statName) + 1
         }
 
         power = counts.getValue("power")
@@ -80,6 +134,101 @@ class Character(
         }
 
         health = organoids.sumOf { it.health }
+    }
+
+    /**
+     * Locks in which end of a diagonal synergy gets strengthened. Only a synergy
+     * that is actually waiting on a choice can be answered, and re-answering one
+     * that is already settled is refused so the choice stays permanent.
+     */
+    fun lockDiagonalChoice(
+        firstX: Int,
+        firstY: Int,
+        secondX: Int,
+        secondY: Int,
+        targetX: Int,
+        targetY: Int,
+    ): Boolean {
+        val synergy = diagonalSynergies().find {
+            it.first.x == firstX && it.first.y == firstY &&
+                it.second.x == secondX && it.second.y == secondY
+        } ?: return false
+        if (synergy.options.none { it.x == targetX && it.y == targetY }) return false
+
+        val existing = storedChoiceFor(firstX, firstY, secondX, secondY)
+        if (existing != null && synergy.options.any { it.x == existing.targetX && it.y == existing.targetY }) {
+            return existing.targetX == targetX && existing.targetY == targetY
+        }
+
+        if (existing != null) {
+            existing.targetX = targetX
+            existing.targetY = targetY
+        } else {
+            diagonalChoices.add(
+                DiagonalChoice(
+                    firstX = firstX,
+                    firstY = firstY,
+                    secondX = secondX,
+                    secondY = secondY,
+                    targetX = targetX,
+                    targetY = targetY,
+                ),
+            )
+        }
+        return true
+    }
+
+    /**
+     * Every same-value diagonal pair that has at least one occupied end. The pair
+     * is normalised so [DiagonalSynergy.first] is the cell that sorts before
+     * [DiagonalSynergy.second], which is what keys a locked choice.
+     */
+    private fun diagonalSynergies(): List<DiagonalSynergy> {
+        val synergies = mutableListOf<DiagonalSynergy>()
+        for (i in organoids.indices) {
+            for (j in i + 1 until organoids.size) {
+                val left = organoids[i]
+                val right = organoids[j]
+                if (left.statValue != right.statValue || !isDiagonal(left, right)) continue
+
+                val first = if (left.x < right.x) left else right
+                val second = if (left.x < right.x) right else left
+                val stepX = second.x - first.x
+                val stepY = second.y - first.y
+                val options = listOfNotNull(
+                    organoidAt(first.x - stepX, first.y - stepY),
+                    organoidAt(second.x + stepX, second.y + stepY),
+                )
+                if (options.isEmpty()) continue
+
+                synergies.add(DiagonalSynergy(first, second, options))
+            }
+        }
+        return synergies
+    }
+
+    /**
+     * The end this synergy strengthens: the locked choice while it still points
+     * at an occupied end, otherwise the only end there is. Null means there are
+     * two ends to pick between and the pick has not been made.
+     */
+    private fun resolveTarget(synergy: DiagonalSynergy): Organoid? {
+        val locked = storedChoiceFor(synergy.first.x, synergy.first.y, synergy.second.x, synergy.second.y)
+        if (locked != null) {
+            val chosen = synergy.options.find { it.x == locked.targetX && it.y == locked.targetY }
+            if (chosen != null) return chosen
+        }
+        return synergy.options.singleOrNull()
+    }
+
+    private fun storedChoiceFor(firstX: Int, firstY: Int, secondX: Int, secondY: Int): DiagonalChoice? {
+        return diagonalChoices.find {
+            it.firstX == firstX && it.firstY == firstY && it.secondX == secondX && it.secondY == secondY
+        }
+    }
+
+    private fun organoidAt(x: Int, y: Int): Organoid? {
+        return organoids.find { it.x == x && it.y == y }
     }
 
     private fun isOrthogonal(a: Organoid, b: Organoid): Boolean {

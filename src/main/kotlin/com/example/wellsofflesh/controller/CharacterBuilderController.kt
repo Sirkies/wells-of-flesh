@@ -14,6 +14,14 @@ import org.springframework.web.bind.annotation.RestController
 data class CreateCharacterRequest(val name: String)
 data class AddOrganoidRequest(val x: Int, val y: Int, val statValue: Int)
 data class UpdateOrganoidRequest(val statValue: Int)
+data class LockDiagonalChoiceRequest(
+    val firstX: Int,
+    val firstY: Int,
+    val secondX: Int,
+    val secondY: Int,
+    val targetX: Int,
+    val targetY: Int,
+)
 
 @RestController
 @RequestMapping("/api/characters")
@@ -65,5 +73,22 @@ class CharacterBuilderController(private val characterBuilderService: CharacterB
     @PostMapping("/{characterId}/organoids/{organoidId}/remove")
     fun removeOrganoid(@PathVariable characterId: Int, @PathVariable organoidId: Long): Boolean {
         return characterBuilderService.removeOrganoid(characterId, organoidId)
+    }
+
+    @PostMapping("/{characterId}/diagonal-choices")
+    fun lockDiagonalChoice(
+        @PathVariable characterId: Int,
+        @RequestBody request: LockDiagonalChoiceRequest,
+    ): ResponseEntity<Character> {
+        val updated = characterBuilderService.lockDiagonalChoice(
+            characterId,
+            request.firstX,
+            request.firstY,
+            request.secondX,
+            request.secondY,
+            request.targetX,
+            request.targetY,
+        ) ?: return ResponseEntity.badRequest().build()
+        return ResponseEntity.ok(updated)
     }
 }
