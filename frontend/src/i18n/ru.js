@@ -65,4 +65,7 @@ export const ru = {
   'board.pickFace': 'Выбор грани',
   'board.place': 'Поставить органоид в ({x}, {y})',
   'board.die': 'Органоид {value}: {stat} в ({x}, {y})',
+
+  'diagonal.pending': 'Диагональные синергии без выбора: {count}',
+  'diagonal.resume': 'Выбрать',
 }

@@ -54,7 +54,38 @@ function App() {
   const [codeShown, setCodeShown] = useState(false)
 
   function loadCharacters() {
-    fetchCharacters().then(setCharacters).catch(setError)
+    fetchCharacters()
+      .then((loaded) => {
+        setCharacters(loaded)
+        pruneDeferred(loaded)
+      })
+      .catch(setError)
+  }
+
+  /**
+   * Forget deferrals whose synergy no longer exists. Putting it off means "not
+   * now", not "never": without this, a choice dismissed once could never be
+   * asked again, because the key is the pair's coordinates and reforming the
+   * same pair reproduces it exactly.
+   */
+  function pruneDeferred(loaded) {
+    setDeferredChoices((current) => {
+      if (current.size === 0) return current
+      const live = new Set()
+      loaded.forEach((character) => {
+        const pendings = character.pendingDiagonalChoices ?? []
+        pendings.forEach((pending) => live.add(choiceKey(character.id, pending)))
+      })
+      const kept = new Set([...current].filter((key) => live.has(key)))
+      return kept.size === current.size ? current : kept
+    })
+  }
+
+  /** Brings a character's put-off choices back, so the dialog can be reopened. */
+  function handleResumeChoices(characterId) {
+    setDeferredChoices(
+      (current) => new Set([...current].filter((key) => !key.startsWith(`${characterId}:`))),
+    )
   }
 
   // A stored code can stop working — the account was removed, or the database
@@ -230,6 +261,23 @@ function App() {
                     </li>
                   ))}
                 </ul>
+
+                {(character.pendingDiagonalChoices ?? []).length > 0 && (
+                  <div className="pending-choices">
+                    <span>
+                      {t('diagonal.pending', {
+                        count: character.pendingDiagonalChoices.length,
+                      })}
+                    </span>
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() => handleResumeChoices(character.id)}
+                    >
+                      {t('diagonal.resume')}
+                    </button>
+                  </div>
+                )}
 
                 <OrganoidGrid
                   characterId={character.id}

@@ -65,4 +65,7 @@ export const en = {
   'board.pickFace': 'Choose a face',
   'board.place': 'Place an organoid at ({x}, {y})',
   'board.die': 'Organoid {value}: {stat} at ({x}, {y})',
+
+  'diagonal.pending': 'Diagonal synergies awaiting a choice: {count}',
+  'diagonal.resume': 'Choose',
 }

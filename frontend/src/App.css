@@ -491,3 +491,27 @@
   stroke-dasharray: 6 4;
   pointer-events: none;
 }
+
+/*
+ * A put-off diagonal choice has to stay visible. It is the only route back to
+ * a synergy the player dismissed, and while it is unanswered the bonus is
+ * withheld.
+ */
+.pending-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: #e0b25a;
+  background: rgba(207, 138, 36, 0.1);
+  border: 1px solid rgba(207, 138, 36, 0.35);
+}
+
+.pending-choices .link-button {
+  color: #f0b44e;
+}
