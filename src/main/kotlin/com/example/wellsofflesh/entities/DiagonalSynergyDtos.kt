@@ -1,6 +1,6 @@
 package com.example.wellsofflesh.entities
 
-/** One of the two ends a diagonal synergy could strengthen. */
+/** One of the two flanking dice a diagonal synergy could strengthen. */
 data class DiagonalChoiceOption(
     val x: Int,
     val y: Int,
@@ -9,8 +9,8 @@ data class DiagonalChoiceOption(
 )
 
 /**
- * A diagonal synergy whose two ends are both occupied, so the player still has
- * to say which side it strengthens. Until they do, the synergy grants nothing.
+ * A diagonal synergy with a die on both sides of it, so the player still has to
+ * say which one it strengthens. Until they do, the synergy grants nothing.
  */
 data class PendingDiagonalChoice(
     val firstX: Int,

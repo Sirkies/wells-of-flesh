@@ -41,7 +41,7 @@ class Character(
         )
     }
 
-    /** A same-value diagonal pair together with the organoids at the ends of its diagonal. */
+    /** A matched diagonal pair together with the organoids flanking it. */
     private class DiagonalSynergy(
         val first: Organoid,
         val second: Organoid,
@@ -49,8 +49,8 @@ class Character(
     )
 
     /**
-     * Diagonal synergies still waiting on the player: both ends of the diagonal
-     * are occupied and no choice has been locked in yet.
+     * Diagonal synergies still waiting on the player: both cells flanking the
+     * diagonal are occupied and no choice has been locked in yet.
      */
     @get:Transient
     val pendingDiagonalChoices: List<PendingDiagonalChoice>
@@ -103,10 +103,10 @@ class Character(
             }
         }
 
-        // Diagonal synergy: a same-value diagonal pair strengthens not itself but
-        // the die sitting at one end of its diagonal, which then counts twice.
-        // Only one of the two ends may be strengthened, so while both are
-        // occupied and the choice has not been made, the synergy grants nothing.
+        // Diagonal synergy: a matched diagonal pair strengthens not itself but a
+        // die orthogonally adjacent to both of them, which then counts twice.
+        // Only one of the two flanking dice may be strengthened, so while both
+        // are present and the choice has not been made, the synergy grants nothing.
         for (synergy in diagonalSynergies()) {
             val target = resolveTarget(synergy) ?: continue
             val statName = STAT_BY_VALUE[target.statValue] ?: continue
@@ -137,7 +137,7 @@ class Character(
     }
 
     /**
-     * Locks in which end of a diagonal synergy gets strengthened. Only a synergy
+     * Locks in which side of a diagonal synergy gets strengthened. Only a synergy
      * that is actually waiting on a choice can be answered, and re-answering one
      * that is already settled is refused so the choice stays permanent.
      */
@@ -179,7 +179,7 @@ class Character(
     }
 
     /**
-     * Every same-value diagonal pair that has at least one occupied end. The pair
+     * Every matched diagonal pair that has at least one flanking die. The pair
      * is normalised so [DiagonalSynergy.first] is the cell that sorts before
      * [DiagonalSynergy.second], which is what keys a locked choice.
      */
@@ -193,11 +193,11 @@ class Character(
 
                 val first = if (left.x < right.x) left else right
                 val second = if (left.x < right.x) right else left
-                val stepX = second.x - first.x
-                val stepY = second.y - first.y
+                // The two cells that touch both dice of the pair orthogonally,
+                // one on each side of the diagonal. There are only ever these two.
                 val options = listOfNotNull(
-                    organoidAt(first.x - stepX, first.y - stepY),
-                    organoidAt(second.x + stepX, second.y + stepY),
+                    organoidAt(first.x, second.y),
+                    organoidAt(second.x, first.y),
                 )
                 if (options.isEmpty()) continue
 
@@ -208,9 +208,9 @@ class Character(
     }
 
     /**
-     * The end this synergy strengthens: the locked choice while it still points
-     * at an occupied end, otherwise the only end there is. Null means there are
-     * two ends to pick between and the pick has not been made.
+     * The die this synergy strengthens: the locked choice while it still points
+     * at an occupied cell, otherwise the only candidate there is. Null means
+     * there are two to pick between and the pick has not been made.
      */
     private fun resolveTarget(synergy: DiagonalSynergy): Organoid? {
         val locked = storedChoiceFor(synergy.first.x, synergy.first.y, synergy.second.x, synergy.second.y)

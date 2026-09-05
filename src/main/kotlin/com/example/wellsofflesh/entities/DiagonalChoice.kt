@@ -8,10 +8,10 @@ import jakarta.persistence.Id
 /**
  * A locked answer to "which side does this diagonal synergy strengthen?".
  *
- * Per the design doc a same-value diagonal pair strengthens a die at one end of
- * its diagonal line, and only one of the two sides may be strengthened. When
- * both ends are occupied the player picks, and the pick is remembered here so it
- * is never asked again.
+ * Per the design doc a matched diagonal pair strengthens a die orthogonally
+ * adjacent to both of them, and only one of the two sides may be strengthened.
+ * When both flanking cells are occupied the player picks, and the pick is
+ * remembered here so it is never asked again.
  *
  * The pair is keyed by board coordinates rather than organoid ids so that
  * pulling an organoid off and putting it back on the same cell reuses the
