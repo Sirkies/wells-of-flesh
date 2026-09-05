@@ -1,5 +1,13 @@
+/*
+ * width and border-box matter here: #root is a column flex container, and the
+ * auto side margins that centre this element also opt it out of flex stretch.
+ * Without an explicit width it then sizes to max-width regardless of how narrow
+ * the screen is, and the whole page overflows sideways on a phone.
+ */
 .page {
+  width: 100%;
   max-width: 760px;
+  box-sizing: border-box;
   margin: 0 auto;
   padding: 2rem 1rem;
   font-family: system-ui, sans-serif;
@@ -44,25 +52,38 @@
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 0.25rem 1rem;
 }
 
+/*
+ * The legend sits below the board rather than beside it. Alongside, it either
+ * got pushed out of view by the board's width or, once the board was made to
+ * scroll on its own, ate enough of the card to leave the board a cramped
+ * peephole. Below, both get the full width at every screen size.
+ */
 .organoid-grid-wrapper {
   display: flex;
-  gap: 1.5rem;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.75rem;
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid #ddd;
-  overflow-x: auto;
 }
 
+/*
+ * The board is wider than the card, so it scrolls itself rather than letting
+ * the wrapper scroll — otherwise the legend beside it is pushed out of view and
+ * only reachable by scrolling sideways. min-width lets the grid shrink below
+ * its content width so that overflow actually engages.
+ */
 .organoid-grid {
   display: grid;
   grid-template-columns: repeat(9, 6rem);
   grid-template-rows: repeat(9, 2.6rem);
   gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .grid-cell-wrapper {
@@ -103,7 +124,10 @@ select.grid-cell.active.red {
   font-size: 0.85rem;
   color: #555;
   white-space: nowrap;
-  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
 }
 
 select.grid-cell.active.strengthened {
@@ -220,4 +244,48 @@ select.grid-cell.active.strengthened {
 .locale-switch select {
   font: inherit;
   padding: 0.2rem 0.3rem;
+}
+
+/*
+ * Phones. The board keeps its cell size and scrolls sideways on its own — the
+ * grid is spatial, so shrinking cells until the labels clip helps nobody — but
+ * everything around it stacks and the legend moves below the board.
+ */
+@media (max-width: 640px) {
+  .page {
+    padding: 1rem 0.75rem;
+  }
+
+  .page-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .create-form {
+    flex-wrap: wrap;
+  }
+
+  .create-form input {
+    flex-basis: 100%;
+  }
+
+  .character-card {
+    padding: 0.75rem;
+  }
+
+  .character-header {
+    gap: 0.5rem;
+  }
+
+  .grid-legend {
+    gap: 0.15rem 0.75rem;
+  }
+
+  .modal {
+    padding: 1rem;
+  }
+
+  .modal-options {
+    flex-direction: column;
+  }
 }

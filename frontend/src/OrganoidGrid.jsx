@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { addOrganoid, removeOrganoid, updateOrganoid } from './api'
 import { useTranslation } from './i18n/translate'
 
@@ -29,7 +30,19 @@ export function OrganoidGrid({
   onError,
 }) {
   const { t } = useTranslation()
+  const gridRef = useRef(null)
   const cells = Array.from({ length: VIEW_SIZE }, (_, row) => row)
+
+  // On a narrow screen the board is wider than its box, and it would otherwise
+  // open on an empty edge with the organoids off to one side. Centre it once, so
+  // the middle of the board is what you see first without overriding the scroll
+  // position afterwards.
+  useEffect(() => {
+    const grid = gridRef.current
+    if (grid) {
+      grid.scrollLeft = (grid.scrollWidth - grid.clientWidth) / 2
+    }
+  }, [])
 
   function organoidAt(x, y) {
     return organoids.find((o) => o.x === x && o.y === y)
@@ -72,7 +85,7 @@ export function OrganoidGrid({
 
   return (
     <div className="organoid-grid-wrapper">
-      <div className="organoid-grid">
+      <div className="organoid-grid" ref={gridRef}>
         {cells.map((row) =>
           cells.map((col) => {
             const x = col - OFFSET
