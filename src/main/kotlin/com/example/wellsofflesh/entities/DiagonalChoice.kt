@@ -1,9 +1,11 @@
 package com.example.wellsofflesh.entities
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
+import jakarta.persistence.Table
 
 /**
  * A locked answer to "which side does this diagonal synergy strengthen?".
@@ -19,12 +21,21 @@ import jakarta.persistence.Id
  * sorts before `second` (by x, then y).
  */
 @Entity
+@Table(name = "diagonal_choices")
 class DiagonalChoice(
+    // Named explicitly: the default naming strategy only breaks before an
+    // uppercase letter that starts a word, so firstX would land as "firstx".
+    @Column(name = "first_x")
     var firstX: Int,
+    @Column(name = "first_y")
     var firstY: Int,
+    @Column(name = "second_x")
     var secondX: Int,
+    @Column(name = "second_y")
     var secondY: Int,
+    @Column(name = "target_x")
     var targetX: Int,
+    @Column(name = "target_y")
     var targetY: Int,
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

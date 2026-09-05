@@ -19,4 +19,9 @@ FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 COPY --from=backend-build /app/build/libs/*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Refuses to start without DATABASE_URL, so a missing setting cannot silently
+# demote production to an in-memory database.
+ENV SPRING_PROFILES_ACTIVE=prod
+# Free tiers give this 512 MB; let the JVM actually use its share of it.
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

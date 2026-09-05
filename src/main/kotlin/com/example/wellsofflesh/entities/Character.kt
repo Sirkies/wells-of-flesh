@@ -7,10 +7,12 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.OneToMany
+import jakarta.persistence.Table
 import jakarta.persistence.Transient
 import kotlin.math.abs
 
 @Entity
+@Table(name = "characters")
 class Character(
     var name: String,
     var power: Int,
