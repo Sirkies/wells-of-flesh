@@ -15,9 +15,7 @@ export const en = {
   'stat.reception': 'reception',
   'stat.health': 'health',
 
-  'grid.emptyOption': '-',
   'grid.removeOption': 'remove',
-  'grid.breaths': 'HP {count}',
   'grid.strengthened': 'Strengthened by a diagonal synergy',
   'grid.placed': '{count}/{max} organoids placed',
 
@@ -63,4 +61,8 @@ export const en = {
 
   'error.createAccount': 'Failed to create account: {status}',
   'error.signIn': 'That code was not recognised.',
+
+  'board.pickFace': 'Choose a face',
+  'board.place': 'Place an organoid at ({x}, {y})',
+  'board.die': 'Organoid {value}: {stat} at ({x}, {y})',
 }

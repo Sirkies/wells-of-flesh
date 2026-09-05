@@ -57,64 +57,178 @@
 }
 
 /*
- * The legend sits below the board rather than beside it. Alongside, it either
- * got pushed out of view by the board's width or, once the board was made to
- * scroll on its own, ate enough of the card to leave the board a cramped
- * peephole. Below, both get the full width at every screen size.
+ * The board sits on its own ground rather than the card's, because the dice
+ * are drawn in the cover art's palette and need the dark red behind them to
+ * read. The rest of the app is untouched.
  */
-.organoid-grid-wrapper {
+.board {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid #ddd;
+  padding: 0.9rem 0.6rem 0.7rem;
+  border-radius: 12px;
+  background: radial-gradient(115% 70% at 50% 4%, #3a1220 0%, #22090f 55%, #140508 100%);
+  border: 1px solid rgba(207, 138, 36, 0.18);
 }
 
 /*
- * The board is wider than the card, so it scrolls itself rather than letting
- * the wrapper scroll — otherwise the legend beside it is pushed out of view and
- * only reachable by scrolling sideways. min-width lets the grid shrink below
- * its content width so that overflow actually engages.
+ * Only the board scrolls. An organism wider than the card would otherwise push
+ * the legend out of reach, and at 20 organoids it will be wider than any phone.
  */
-.organoid-grid {
-  display: grid;
-  grid-template-columns: repeat(9, 6rem);
-  grid-template-rows: repeat(9, 2.6rem);
-  gap: 2px;
-  min-width: 0;
+.board-scroll {
   overflow-x: auto;
-}
-
-.grid-cell-wrapper {
+  overflow-y: hidden;
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
+  justify-content: center;
 }
 
-.grid-cell {
-  border: 1px solid transparent;
-  background: transparent;
-  height: 100%;
+.board-stage {
+  position: relative;
+  flex-shrink: 0;
 }
 
-select.grid-cell.active {
-  border-color: #999;
-  background: #f5f5f5;
-  color: #333;
-  font-size: 0.65rem;
+.board-slot {
+  fill: rgba(207, 138, 36, 0.05);
+  stroke: rgba(207, 138, 36, 0.22);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+
+.board-slot.placeable {
   cursor: pointer;
 }
 
-select.grid-cell.active.red {
-  border-color: #c0392b;
-  background: #fbe4e1;
+.board-slot.placeable:hover,
+.board-slot.placeable:focus-visible {
+  fill: rgba(240, 180, 78, 0.16);
+  stroke: rgba(240, 180, 78, 0.65);
+  outline: none;
 }
 
-.cell-health {
-  font-size: 0.6rem;
-  color: #888;
-  text-align: center;
+.board-die {
+  cursor: pointer;
+}
+
+.board-die:focus-visible {
+  outline: none;
+}
+
+.board-die:focus-visible rect {
+  stroke: #f0b44e;
+  stroke-width: 2.5;
+}
+
+.vein-strong-core {
+  stroke: #6d1218;
+  stroke-width: 9;
+  fill: none;
+  stroke-linecap: round;
+}
+
+.vein-strong {
+  stroke: #b8323a;
+  stroke-width: 4;
+  fill: none;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.vein-weak {
+  stroke: #8e2a2f;
+  stroke-width: 1.8;
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 5 4;
+  opacity: 0.7;
+}
+
+.boost-badge {
+  fill: #2a0a0e;
+  stroke: #e8934a;
+  stroke-width: 1.5;
+}
+
+.boost-text {
+  font-family: system-ui, sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  fill: #f5c07a;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+/* Catches the tap that dismisses the picker, without blocking the picker itself. */
+.picker-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.face-picker {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 2.4rem;
+  width: 176px;
+  box-sizing: border-box;
+  padding: 10px 11px;
+  border-radius: 18px;
+  background: rgba(30, 7, 11, 0.97);
+  border: 1px solid rgba(207, 138, 36, 0.45);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.face-picker-title {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #b98a80;
+}
+
+.face-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.face-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  padding: 0;
+  border: none;
+  border-radius: 15px;
+  background: radial-gradient(70% 70% at 35% 28%, #f0b44e 0%, #cf8a24 60%, #9c5f16 100%);
+  cursor: pointer;
+}
+
+.face-option:hover,
+.face-option:focus-visible {
+  outline: 2px solid #f0b44e;
+  outline-offset: 1px;
+}
+
+.face-remove {
+  font: inherit;
+  font-size: 12px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(207, 138, 36, 0.28);
+  background: none;
+  color: #b98a80;
+  cursor: pointer;
+}
+
+.face-remove:hover {
+  border-color: rgba(240, 180, 78, 0.6);
+  color: #f0b44e;
 }
 
 .grid-legend {
@@ -122,22 +236,12 @@ select.grid-cell.active.red {
   padding: 0;
   margin: 0;
   font-size: 0.85rem;
-  color: #555;
+  color: #a8776c;
   white-space: nowrap;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.25rem 1rem;
-}
-
-select.grid-cell.active.strengthened {
-  border-color: #8e44ad;
-  box-shadow: 0 0 0 2px rgba(142, 68, 173, 0.35);
-}
-
-.cell-bonus {
-  color: #8e44ad;
-  font-weight: 600;
 }
 
 .modal-backdrop {
@@ -378,4 +482,12 @@ select.grid-cell.active.strengthened {
   border-radius: 8px;
   padding: 1.5rem;
   color: #777;
+}
+
+.board-target {
+  fill: none;
+  stroke: #f0b44e;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
 }

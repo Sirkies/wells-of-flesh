@@ -15,9 +15,7 @@ export const ru = {
   'stat.reception': 'Рецепция',
   'stat.health': 'Здоровье',
 
-  'grid.emptyOption': '-',
   'grid.removeOption': 'убрать',
-  'grid.breaths': 'Дых. {count}',
   'grid.strengthened': 'Усилен диагональной синергией',
   'grid.placed': 'Органоидов размещено: {count}/{max}',
 
@@ -63,4 +61,8 @@ export const ru = {
 
   'error.createAccount': 'Не удалось создать аккаунт: {status}',
   'error.signIn': 'Код не распознан.',
+
+  'board.pickFace': 'Выбор грани',
+  'board.place': 'Поставить органоид в ({x}, {y})',
+  'board.die': 'Органоид {value}: {stat} в ({x}, {y})',
 }
