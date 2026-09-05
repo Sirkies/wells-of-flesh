@@ -100,6 +100,13 @@ class CharacterRepository(private val jpaRepository: CharacterJpaRepository) {
         return jpaRepository.save(character)
     }
 
+    fun clearDiagonalChoices(characterId: Int): Character? {
+        val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return null
+        character.clearDiagonalChoices()
+        character.recalculateStats()
+        return jpaRepository.save(character)
+    }
+
     private fun isNeighbor(x1: Int, y1: Int, x2: Int, y2: Int): Boolean {
         val dx = abs(x1 - x2)
         val dy = abs(y1 - y2)

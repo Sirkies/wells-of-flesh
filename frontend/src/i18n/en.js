@@ -68,4 +68,8 @@ export const en = {
 
   'diagonal.pending': 'Diagonal synergies awaiting a choice: {count}',
   'diagonal.resume': 'Choose',
+
+  'diagonal.locked': 'Locked diagonal choices: {count}',
+  'diagonal.reset': 'Reset',
+  'error.resetDiagonalChoices': 'Failed to reset the choice: {status}',
 }

@@ -130,6 +130,18 @@ class CharacterBuilderController(
         return ResponseEntity.ok(updated)
     }
 
+    @PostMapping("/{characterId}/diagonal-choices/reset")
+    fun resetDiagonalChoices(
+        @PathVariable characterId: Int,
+        @RequestHeader(PLAYER_CODE_HEADER, required = false) code: String?,
+    ): ResponseEntity<Character> {
+        val caller = caller(code) ?: return ResponseEntity.status(401).build()
+        if (!mayEdit(characterId, caller)) return ResponseEntity.status(403).build()
+        val updated = characterBuilderService.clearDiagonalChoices(characterId)
+            ?: return ResponseEntity.notFound().build()
+        return ResponseEntity.ok(updated)
+    }
+
     private fun caller(code: String?): Account? = accountService.findByCode(code)
 
     /** False for a character that does not exist as well as one the caller may not touch. */

@@ -61,6 +61,10 @@ class CharacterBuilderService(private val characterRepository: CharacterReposito
         return characterRepository.removeOrganoid(characterId, organoidId)
     }
 
+    fun clearDiagonalChoices(characterId: Int): Character? {
+        return characterRepository.clearDiagonalChoices(characterId)
+    }
+
     fun lockDiagonalChoice(
         characterId: Int,
         firstX: Int,

@@ -102,3 +102,11 @@ export async function lockDiagonalChoice(characterId, choice) {
     'error.lockDiagonalChoice',
   )
 }
+
+export async function resetDiagonalChoices(characterId) {
+  return request(
+    `${CHARACTERS_URL}/${characterId}/diagonal-choices/reset`,
+    { method: 'POST' },
+    'error.resetDiagonalChoices',
+  )
+}

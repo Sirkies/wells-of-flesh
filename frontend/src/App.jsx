@@ -5,6 +5,7 @@ import {
   fetchCharacters,
   fetchMe,
   lockDiagonalChoice,
+  resetDiagonalChoices,
 } from './api'
 import { DiagonalChoiceDialog } from './DiagonalChoiceDialog'
 import { LOCALE_NAMES, LOCALES } from './i18n/dictionaries'
@@ -86,6 +87,21 @@ function App() {
     setDeferredChoices(
       (current) => new Set([...current].filter((key) => !key.startsWith(`${characterId}:`))),
     )
+  }
+
+  /**
+   * Unlocks every settled side on a character. Any synergy that still has two
+   * live sides becomes a question again, so the dismissals are cleared too —
+   * otherwise the reset would just leave the bonus switched off.
+   */
+  async function handleResetChoices(characterId) {
+    try {
+      await resetDiagonalChoices(characterId)
+      handleResumeChoices(characterId)
+      loadCharacters()
+    } catch (err) {
+      setError(err)
+    }
   }
 
   // A stored code can stop working — the account was removed, or the database
@@ -275,6 +291,21 @@ function App() {
                       onClick={() => handleResumeChoices(character.id)}
                     >
                       {t('diagonal.resume')}
+                    </button>
+                  </div>
+                )}
+
+                {(character.diagonalChoices ?? []).length > 0 && (
+                  <div className="pending-choices locked">
+                    <span>
+                      {t('diagonal.locked', { count: character.diagonalChoices.length })}
+                    </span>
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() => handleResetChoices(character.id)}
+                    >
+                      {t('diagonal.reset')}
                     </button>
                   </div>
                 )}

@@ -68,4 +68,8 @@ export const ru = {
 
   'diagonal.pending': 'Диагональные синергии без выбора: {count}',
   'diagonal.resume': 'Выбрать',
+
+  'diagonal.locked': 'Закреплённых диагональных выборов: {count}',
+  'diagonal.reset': 'Сбросить',
+  'error.resetDiagonalChoices': 'Не удалось сбросить выбор: {status}',
 }

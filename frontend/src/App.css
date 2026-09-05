@@ -515,3 +515,14 @@
 .pending-choices .link-button {
   color: #f0b44e;
 }
+
+/* A settled choice is quieter than an unanswered one — nothing is waiting. */
+.pending-choices.locked {
+  color: #9b8fb5;
+  background: rgba(207, 138, 36, 0.04);
+  border-color: rgba(207, 138, 36, 0.18);
+}
+
+.pending-choices.locked .link-button {
+  color: #b98a80;
+}

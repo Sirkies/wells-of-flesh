@@ -184,6 +184,16 @@ class Character(
     }
 
     /**
+     * Forgets every locked side. A choice is meant to be permanent, but a
+     * mis-tap during a session should not be, and without this the only way out
+     * is tearing off one of the two organoids that form the pair. Each synergy
+     * with two live sides is simply asked about again.
+     */
+    fun clearDiagonalChoices() {
+        diagonalChoices.clear()
+    }
+
+    /**
      * Every matched diagonal pair that has at least one flanking die. The pair
      * is normalised so [DiagonalSynergy.first] is the cell that sorts before
      * [DiagonalSynergy.second], which is what keys a locked choice.
