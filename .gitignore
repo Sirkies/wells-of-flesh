@@ -42,3 +42,8 @@ out/
 ### App runtime artifacts ###
 logs/
 identifier.sqlite.wellsOfFlesh
+.neon
+.env.local
+
+### Node ###
+node_modules/
