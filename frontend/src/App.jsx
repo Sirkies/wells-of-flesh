@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { createCharacter, deleteCharacter, fetchCharacters, lockDiagonalChoice } from './api'
 import { DiagonalChoiceDialog } from './DiagonalChoiceDialog'
+import { LOCALE_NAMES, LOCALES } from './i18n/dictionaries'
+import { describeError, useTranslation } from './i18n/translate'
 import { OrganoidGrid } from './OrganoidGrid'
 import './App.css'
 
@@ -32,15 +34,14 @@ function findActiveChoice(characters, deferred) {
 }
 
 function App() {
+  const { t, locale, setLocale } = useTranslation()
   const [characters, setCharacters] = useState([])
   const [newName, setNewName] = useState('')
   const [error, setError] = useState(null)
   const [deferredChoices, setDeferredChoices] = useState(() => new Set())
 
   function loadCharacters() {
-    fetchCharacters()
-      .then(setCharacters)
-      .catch((err) => setError(err.message))
+    fetchCharacters().then(setCharacters).catch(setError)
   }
 
   useEffect(() => {
@@ -57,7 +58,7 @@ function App() {
       setNewName('')
       loadCharacters()
     } catch (err) {
-      setError(err.message)
+      setError(err)
     }
   }
 
@@ -66,7 +67,7 @@ function App() {
       await deleteCharacter(characterId)
       loadCharacters()
     } catch (err) {
-      setError(err.message)
+      setError(err)
     }
   }
 
@@ -82,7 +83,7 @@ function App() {
       })
       loadCharacters()
     } catch (err) {
-      setError(err.message)
+      setError(err)
     }
   }
 
@@ -94,21 +95,33 @@ function App() {
 
   return (
     <div className="page">
-      <h1>Characters</h1>
+      <div className="page-header">
+        <h1>{t('app.title')}</h1>
+        <label className="locale-switch">
+          {t('app.language')}
+          <select value={locale} onChange={(event) => setLocale(event.target.value)}>
+            {Object.keys(LOCALES).map((code) => (
+              <option key={code} value={code}>
+                {LOCALE_NAMES[code]}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error">{describeError(t, error)}</p>}
 
       <form onSubmit={handleCreate} className="create-form">
         <input
           type="text"
-          placeholder="Character name"
+          placeholder={t('app.namePlaceholder')}
           value={newName}
           onChange={(event) => setNewName(event.target.value)}
         />
-        <button type="submit">Create character</button>
+        <button type="submit">{t('app.createCharacter')}</button>
       </form>
 
-      {characters.length === 0 && <p>No characters yet.</p>}
+      {characters.length === 0 && <p>{t('app.noCharacters')}</p>}
 
       <ul className="character-list">
         {characters.map((character) => (
@@ -116,14 +129,14 @@ function App() {
             <div className="character-header">
               <h2>{character.name}</h2>
               <button type="button" onClick={() => handleDelete(character.id)}>
-                Delete
+                {t('app.delete')}
               </button>
             </div>
 
             <ul className="stats">
               {STAT_FIELDS.map((field) => (
                 <li key={field}>
-                  {field}: {character[field]}
+                  {t(`stat.${field}`)}: {character[field]}
                 </li>
               ))}
             </ul>

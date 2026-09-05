@@ -1,0 +1,40 @@
+export const en = {
+  'app.documentTitle': 'Wells of Flesh',
+  'app.title': 'Characters',
+  'app.namePlaceholder': 'Character name',
+  'app.createCharacter': 'Create character',
+  'app.noCharacters': 'No characters yet.',
+  'app.delete': 'Delete',
+  'app.language': 'Language',
+
+  'stat.power': 'power',
+  'stat.coordination': 'coordination',
+  'stat.impulse': 'impulse',
+  'stat.gnosis': 'gnosis',
+  'stat.calculation': 'calculation',
+  'stat.reception': 'reception',
+  'stat.health': 'health',
+
+  'grid.emptyOption': '-',
+  'grid.removeOption': 'remove',
+  'grid.breaths': 'HP {count}',
+  'grid.strengthened': 'Strengthened by a diagonal synergy',
+  'grid.placed': '{count}/{max} organoids placed',
+
+  'dialog.title': 'Diagonal synergy',
+  'dialog.body':
+    '{name} has two {die} organoids on a diagonal, at ({firstX}, {firstY}) and ({secondX}, {secondY}). ' +
+    'They do not strengthen themselves — they strengthen an organoid sitting next to both of them, ' +
+    'and only one of the two sides can be strengthened.',
+  'dialog.note': 'Pick a side. The choice is locked in for good.',
+  'dialog.optionDetail': 'at ({x}, {y}) — counts twice, so +1 {stat}',
+  'dialog.defer': 'Decide later',
+
+  'error.fetchCharacters': 'Failed to fetch characters: {status}',
+  'error.createCharacter': 'Failed to create character: {status}',
+  'error.deleteCharacter': 'Failed to delete character: {status}',
+  'error.addOrganoid': 'Failed to add organoid: {status}',
+  'error.updateOrganoid': 'Failed to update organoid: {status}',
+  'error.removeOrganoid': 'Failed to remove organoid: {status}',
+  'error.lockDiagonalChoice': 'Failed to lock diagonal choice: {status}',
+}

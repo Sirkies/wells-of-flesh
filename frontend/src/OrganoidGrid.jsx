@@ -1,9 +1,11 @@
 import { addOrganoid, removeOrganoid, updateOrganoid } from './api'
+import { useTranslation } from './i18n/translate'
 
 const VIEW_SIZE = 9
 const OFFSET = 4
 const MAX_ORGANOIDS = 5
 
+/** Die face to the stat it feeds. These are the keys the backend speaks, not labels. */
 const STAT_BY_NUMBER = {
   1: 'power',
   2: 'coordination',
@@ -26,6 +28,7 @@ export function OrganoidGrid({
   onUpdated,
   onError,
 }) {
+  const { t } = useTranslation()
   const cells = Array.from({ length: VIEW_SIZE }, (_, row) => row)
 
   function organoidAt(x, y) {
@@ -53,7 +56,7 @@ export function OrganoidGrid({
       }
       onUpdated()
     } catch (err) {
-      onError(err.message)
+      onError(err)
     }
   }
 
@@ -63,7 +66,7 @@ export function OrganoidGrid({
       await addOrganoid(characterId, x, y, Number(rawValue))
       onUpdated()
     } catch (err) {
-      onError(err.message)
+      onError(err)
     }
   }
 
@@ -90,15 +93,15 @@ export function OrganoidGrid({
                   >
                     {Object.entries(STAT_BY_NUMBER).map(([number, statName]) => (
                       <option key={number} value={number}>
-                        {number}: {statName}
+                        {number}: {t(`stat.${statName}`)}
                       </option>
                     ))}
-                    {!organoid.isRed && <option value="remove">remove</option>}
+                    {!organoid.isRed && <option value="remove">{t('grid.removeOption')}</option>}
                   </select>
                   <span className="cell-health">
-                    HP {organoid.health}
+                    {t('grid.breaths', { count: organoid.health })}
                     {bonus > 0 && (
-                      <span className="cell-bonus" title="Strengthened by a diagonal synergy">
+                      <span className="cell-bonus" title={t('grid.strengthened')}>
                         {' '}
                         &times;{bonus + 1}
                       </span>
@@ -116,10 +119,10 @@ export function OrganoidGrid({
                     value=""
                     onChange={(event) => handleEmptyChange(x, y, event.target.value)}
                   >
-                    <option value="">-</option>
+                    <option value="">{t('grid.emptyOption')}</option>
                     {Object.entries(STAT_BY_NUMBER).map(([number, statName]) => (
                       <option key={number} value={number}>
-                        {number}: {statName}
+                        {number}: {t(`stat.${statName}`)}
                       </option>
                     ))}
                   </select>
@@ -138,10 +141,10 @@ export function OrganoidGrid({
       <ul className="grid-legend">
         {Object.entries(STAT_BY_NUMBER).map(([number, statName]) => (
           <li key={number}>
-            {number}: {statName}
+            {number}: {t(`stat.${statName}`)}
           </li>
         ))}
-        <li>{organoids.length}/{MAX_ORGANOIDS} organoids placed</li>
+        <li>{t('grid.placed', { count: organoids.length, max: MAX_ORGANOIDS })}</li>
       </ul>
     </div>
   )

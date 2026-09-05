@@ -1,5 +1,7 @@
+import { useTranslation } from './i18n/translate'
+
 /**
- * Asks which end of a diagonal synergy gets strengthened.
+ * Asks which side of a diagonal synergy gets strengthened.
  *
  * A matched diagonal pair strengthens a die orthogonally adjacent to both of
  * them, and only one of the two sides may be strengthened. When both flanking
@@ -7,24 +9,30 @@
  * permanently.
  */
 export function DiagonalChoiceDialog({ characterName, pending, onChoose, onDefer }) {
+  const { t } = useTranslation()
   const { firstX, firstY, secondX, secondY, stat, statValue, options } = pending
 
   return (
     <div className="modal-backdrop">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="diagonal-choice-title">
-        <h3 id="diagonal-choice-title">Diagonal synergy</h3>
+        <h3 id="diagonal-choice-title">{t('dialog.title')}</h3>
 
         <p className="modal-body">
-          <strong>{characterName}</strong> has two{' '}
-          <strong>
-            {statValue}: {stat}
-          </strong>{' '}
-          organoids on a diagonal, at ({firstX}, {firstY}) and ({secondX}, {secondY}). They do not
-          strengthen themselves — they strengthen an organoid sitting next to both of them, and only
-          one of the two sides can be strengthened.
+          {t('dialog.body', {
+            name: <strong>{characterName}</strong>,
+            die: (
+              <strong>
+                {statValue}: {t(`stat.${stat}`)}
+              </strong>
+            ),
+            firstX,
+            firstY,
+            secondX,
+            secondY,
+          })}
         </p>
 
-        <p className="modal-note">Pick a side. The choice is locked in for good.</p>
+        <p className="modal-note">{t('dialog.note')}</p>
 
         <div className="modal-options">
           {options.map((option) => (
@@ -35,17 +43,21 @@ export function DiagonalChoiceDialog({ characterName, pending, onChoose, onDefer
               onClick={() => onChoose(option)}
             >
               <span className="modal-option-title">
-                {option.statValue}: {option.stat}
+                {option.statValue}: {t(`stat.${option.stat}`)}
               </span>
               <span className="modal-option-detail">
-                at ({option.x}, {option.y}) — counts twice, so +1 {option.stat}
+                {t('dialog.optionDetail', {
+                  x: option.x,
+                  y: option.y,
+                  stat: t(`stat.${option.stat}`),
+                })}
               </span>
             </button>
           ))}
         </div>
 
         <button type="button" className="modal-defer" onClick={onDefer}>
-          Decide later
+          {t('dialog.defer')}
         </button>
       </div>
     </div>

@@ -60,7 +60,7 @@
 
 .organoid-grid {
   display: grid;
-  grid-template-columns: repeat(9, 4.2rem);
+  grid-template-columns: repeat(9, 6rem);
   grid-template-rows: repeat(9, 2.6rem);
   gap: 2px;
 }
@@ -199,4 +199,25 @@ select.grid-cell.active.strengthened {
   color: #666;
   text-decoration: underline;
   cursor: pointer;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.locale-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: #666;
+  white-space: nowrap;
+}
+
+.locale-switch select {
+  font: inherit;
+  padding: 0.2rem 0.3rem;
 }
