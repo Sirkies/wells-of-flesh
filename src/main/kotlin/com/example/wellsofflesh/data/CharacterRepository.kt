@@ -10,7 +10,7 @@ private const val MAX_ORGANOIDS = 5
 @Repository
 class CharacterRepository(private val jpaRepository: CharacterJpaRepository) {
 
-    fun createCharacter(name: String): Character {
+    fun createCharacter(name: String, playerId: Long?): Character {
         val character = Character(
             name = name,
             power = 0,
@@ -19,6 +19,7 @@ class CharacterRepository(private val jpaRepository: CharacterJpaRepository) {
             gnosis = 0,
             calculation = 0,
             reception = 0,
+            playerId = playerId,
         )
         character.organoids.add(Organoid(x = 0, y = 0, statValue = 1, isRed = true))
         character.recalculateStats()
@@ -40,6 +41,14 @@ class CharacterRepository(private val jpaRepository: CharacterJpaRepository) {
 
     fun getAllCharacters(): List<Character> {
         return jpaRepository.findAll()
+    }
+
+    /**
+     * Only this player's characters. Characters predating accounts have a null
+     * owner and so belong to nobody's list.
+     */
+    fun getCharactersForPlayer(playerId: Long): List<Character> {
+        return jpaRepository.findAll().filter { it.playerId == playerId }
     }
 
     fun addOrganoid(characterId: Int, x: Int, y: Int, statValue: Int): Organoid? {

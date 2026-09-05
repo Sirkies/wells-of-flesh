@@ -37,4 +37,30 @@ export const en = {
   'error.updateOrganoid': 'Failed to update organoid: {status}',
   'error.removeOrganoid': 'Failed to remove organoid: {status}',
   'error.lockDiagonalChoice': 'Failed to lock diagonal choice: {status}',
+
+  'auth.createTitle': 'Create account',
+  'auth.namePlaceholder': 'Your name',
+  'auth.role': 'Role',
+  'auth.rolePlayer': 'Player',
+  'auth.roleDm': 'DM',
+  'auth.create': 'Create account',
+  'auth.haveCode': 'I already have a code',
+  'auth.signInTitle': 'Sign in',
+  'auth.codePlaceholder': 'Your code',
+  'auth.signIn': 'Sign in',
+  'auth.back': 'Back',
+  'auth.codeTitle': 'Save your code',
+  'auth.codeExplain':
+    'This code is the only way back into your account on another device. Write it down.',
+  'auth.continue': 'Continue',
+  'auth.signedInAs': '{name} ({role})',
+  'auth.showCode': 'Show my code',
+  'auth.yourCode': 'Your code: {code}',
+  'auth.signOut': 'Sign out',
+
+  'dm.pendingTitle': 'DM view',
+  'dm.pendingBody': 'The DM view has not been built yet.',
+
+  'error.createAccount': 'Failed to create account: {status}',
+  'error.signIn': 'That code was not recognised.',
 }

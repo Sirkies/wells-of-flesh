@@ -1,6 +1,7 @@
 package com.example.wellsofflesh.entities
 
 import jakarta.persistence.CascadeType
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
@@ -25,6 +26,8 @@ class Character(
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
     var health: Int = 0,
+    @Column(name = "player_id")
+    var playerId: Long? = null,
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
     @JoinColumn(name = "character_id")
     var organoids: MutableList<Organoid> = mutableListOf(),

@@ -37,4 +37,30 @@ export const ru = {
   'error.updateOrganoid': 'Не удалось изменить органоид: {status}',
   'error.removeOrganoid': 'Не удалось убрать органоид: {status}',
   'error.lockDiagonalChoice': 'Не удалось сохранить выбор: {status}',
+
+  'auth.createTitle': 'Создать аккаунт',
+  'auth.namePlaceholder': 'Ваше имя',
+  'auth.role': 'Роль',
+  'auth.rolePlayer': 'Игрок',
+  'auth.roleDm': 'Мастер',
+  'auth.create': 'Создать аккаунт',
+  'auth.haveCode': 'У меня уже есть код',
+  'auth.signInTitle': 'Вход',
+  'auth.codePlaceholder': 'Ваш код',
+  'auth.signIn': 'Войти',
+  'auth.back': 'Назад',
+  'auth.codeTitle': 'Сохраните код',
+  'auth.codeExplain':
+    'Этот код — единственный способ войти в аккаунт с другого устройства. Запишите его.',
+  'auth.continue': 'Продолжить',
+  'auth.signedInAs': '{name} ({role})',
+  'auth.showCode': 'Показать код',
+  'auth.yourCode': 'Ваш код: {code}',
+  'auth.signOut': 'Выйти',
+
+  'dm.pendingTitle': 'Экран мастера',
+  'dm.pendingBody': 'Экран мастера ещё не сделан.',
+
+  'error.createAccount': 'Не удалось создать аккаунт: {status}',
+  'error.signIn': 'Код не распознан.',
 }
