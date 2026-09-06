@@ -15,28 +15,20 @@ import jakarta.persistence.Table
  * When both flanking cells are occupied the player picks, and the pick is
  * remembered here so it is never asked again.
  *
- * The pair is keyed by board coordinates rather than organoid ids so that
- * pulling an organoid off and putting it back on the same cell reuses the
- * earlier choice instead of re-prompting. `first` is always the coordinate that
- * sorts before `second` (by x, then y).
+ * It names the three organoids involved, not the cells they occupy. Keying by
+ * cell meant that tearing off the chosen organoid and placing a new one on the
+ * same square silently handed the old answer to a die the player had never
+ * chosen. A replacement is a different organoid, so the question is asked again.
  */
 @Entity
 @Table(name = "diagonal_choices")
 class DiagonalChoice(
-    // Named explicitly: the default naming strategy only breaks before an
-    // uppercase letter that starts a word, so firstX would land as "firstx".
-    @Column(name = "first_x")
-    var firstX: Int,
-    @Column(name = "first_y")
-    var firstY: Int,
-    @Column(name = "second_x")
-    var secondX: Int,
-    @Column(name = "second_y")
-    var secondY: Int,
-    @Column(name = "target_x")
-    var targetX: Int,
-    @Column(name = "target_y")
-    var targetY: Int,
+    @Column(name = "first_organoid_id")
+    var firstOrganoidId: Long,
+    @Column(name = "second_organoid_id")
+    var secondOrganoidId: Long,
+    @Column(name = "target_organoid_id")
+    var targetOrganoidId: Long,
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,

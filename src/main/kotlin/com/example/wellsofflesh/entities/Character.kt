@@ -94,7 +94,23 @@ class Character(
             .eachCount()
             .map { (cell, bonus) -> StrengthenedCell(cell.first, cell.second, bonus) }
 
+    /**
+     * Drops answers that name an organoid the character no longer has. Without
+     * this the rows would linger unmatched forever; with it, tearing a die off
+     * genuinely forgets what was decided about it.
+     */
+    private fun forgetStaleChoices() {
+        val present = organoids.mapNotNull { it.id }.toSet()
+        diagonalChoices.removeAll {
+            it.firstOrganoidId !in present ||
+                it.secondOrganoidId !in present ||
+                it.targetOrganoidId !in present
+        }
+    }
+
     fun recalculateStats() {
+        forgetStaleChoices()
+
         val counts = mutableMapOf(
             "power" to 0, "coordination" to 0, "impulse" to 0,
             "gnosis" to 0, "calculation" to 0, "reception" to 0,
@@ -170,23 +186,24 @@ class Character(
         } ?: return false
         if (synergy.options.none { it.x == targetX && it.y == targetY }) return false
 
-        val existing = storedChoiceFor(firstX, firstY, secondX, secondY)
-        if (existing != null && synergy.options.any { it.x == existing.targetX && it.y == existing.targetY }) {
-            return existing.targetX == targetX && existing.targetY == targetY
+        val target = synergy.options.first { it.x == targetX && it.y == targetY }
+        val firstId = synergy.first.id ?: return false
+        val secondId = synergy.second.id ?: return false
+        val targetId = target.id ?: return false
+
+        val existing = storedChoiceFor(firstId, secondId)
+        if (existing != null && synergy.options.any { it.id == existing.targetOrganoidId }) {
+            return existing.targetOrganoidId == targetId
         }
 
         if (existing != null) {
-            existing.targetX = targetX
-            existing.targetY = targetY
+            existing.targetOrganoidId = targetId
         } else {
             diagonalChoices.add(
                 DiagonalChoice(
-                    firstX = firstX,
-                    firstY = firstY,
-                    secondX = secondX,
-                    secondY = secondY,
-                    targetX = targetX,
-                    targetY = targetY,
+                    firstOrganoidId = firstId,
+                    secondOrganoidId = secondId,
+                    targetOrganoidId = targetId,
                 ),
             )
         }
@@ -238,17 +255,19 @@ class Character(
      * there are two to pick between and the pick has not been made.
      */
     private fun resolveTarget(synergy: DiagonalSynergy): Organoid? {
-        val locked = storedChoiceFor(synergy.first.x, synergy.first.y, synergy.second.x, synergy.second.y)
+        val first = synergy.first.id
+        val second = synergy.second.id
+        val locked = if (first != null && second != null) storedChoiceFor(first, second) else null
         if (locked != null) {
-            val chosen = synergy.options.find { it.x == locked.targetX && it.y == locked.targetY }
+            val chosen = synergy.options.find { it.id == locked.targetOrganoidId }
             if (chosen != null) return chosen
         }
         return synergy.options.singleOrNull()
     }
 
-    private fun storedChoiceFor(firstX: Int, firstY: Int, secondX: Int, secondY: Int): DiagonalChoice? {
+    private fun storedChoiceFor(firstOrganoidId: Long, secondOrganoidId: Long): DiagonalChoice? {
         return diagonalChoices.find {
-            it.firstX == firstX && it.firstY == firstY && it.secondX == secondX && it.secondY == secondY
+            it.firstOrganoidId == firstOrganoidId && it.secondOrganoidId == secondOrganoidId
         }
     }
 
