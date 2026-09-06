@@ -35,8 +35,13 @@ class Character(
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
     @JoinColumn(name = "character_id")
     var diagonalChoices: MutableList<DiagonalChoice> = mutableListOf(),
-    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
-    @JoinColumn(name = "character_id")
+    /*
+     * Read-only here. Items own their own foreign key and are written through
+     * their own repository; this exists so a character still carries them in
+     * one payload. The database cascade deletes them with the character.
+     */
+    @OneToMany
+    @JoinColumn(name = "character_id", insertable = false, updatable = false)
     @OrderBy("id")
     var items: MutableList<Item> = mutableListOf()) {
 

@@ -1,7 +1,6 @@
 package com.example.wellsofflesh.data
 
 import com.example.wellsofflesh.entities.Character
-import com.example.wellsofflesh.entities.Item
 import com.example.wellsofflesh.entities.Organoid
 import org.springframework.stereotype.Repository
 import kotlin.math.abs
@@ -98,30 +97,6 @@ class CharacterRepository(private val jpaRepository: CharacterJpaRepository) {
         val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return null
         if (!character.lockDiagonalChoice(firstX, firstY, secondX, secondY, targetX, targetY)) return null
         character.recalculateStats()
-        return jpaRepository.save(character)
-    }
-
-    fun addItem(characterId: Int, name: String): Character? {
-        val trimmed = name.trim()
-        if (trimmed.isEmpty()) return null
-        val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return null
-        character.items.add(Item(name = trimmed))
-        return jpaRepository.save(character)
-    }
-
-    fun renameItem(characterId: Int, itemId: Long, name: String): Character? {
-        val trimmed = name.trim()
-        if (trimmed.isEmpty()) return null
-        val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return null
-        val item = character.items.find { it.id == itemId } ?: return null
-        item.name = trimmed
-        return jpaRepository.save(character)
-    }
-
-    fun removeItem(characterId: Int, itemId: Long): Character? {
-        val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return null
-        val item = character.items.find { it.id == itemId } ?: return null
-        character.items.remove(item)
         return jpaRepository.save(character)
     }
 
