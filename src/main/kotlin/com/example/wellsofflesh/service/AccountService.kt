@@ -26,6 +26,10 @@ class AccountService(private val accountRepository: AccountJpaRepository) {
         return accountRepository.save(Account(name = trimmed, role = role, code = code))
     }
 
+    fun listAccounts(): List<Account> {
+        return accountRepository.findAll()
+    }
+
     /** Resolves the code a caller presents. Null means no such account. */
     fun findByCode(code: String?): Account? {
         val trimmed = code?.trim()?.uppercase() ?: return null

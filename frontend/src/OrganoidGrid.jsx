@@ -1,6 +1,14 @@
 import { useState } from 'react'
 import { addOrganoid, removeOrganoid, updateOrganoid } from './api'
 import { useTranslation } from './i18n/translate'
+import {
+  boundsOf,
+  connectionsOf,
+  isNeighbor,
+  PIPS,
+  STAT_BY_NUMBER,
+  tiltOf,
+} from './organism'
 
 const MAX_ORGANOIDS = 5
 
@@ -12,64 +20,6 @@ const GAP = 12
 const PITCH = CELL + GAP
 const HALF = CELL / 2
 
-/** Die face to the stat it feeds. These are the keys the backend speaks, not labels. */
-const STAT_BY_NUMBER = {
-  1: 'power',
-  2: 'coordination',
-  3: 'impulse',
-  4: 'gnosis',
-  5: 'calculation',
-  6: 'reception',
-}
-
-/** Pip positions per face, in units of one pip-step from the centre. */
-const PIPS = {
-  1: [[0, 0]],
-  2: [[-1, -1], [1, 1]],
-  3: [[-1, -1], [0, 0], [1, 1]],
-  4: [[-1, -1], [1, -1], [-1, 1], [1, 1]],
-  5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]],
-  6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]],
-}
-
-function isNeighbor(x1, y1, x2, y2) {
-  const dx = Math.abs(x1 - x2)
-  const dy = Math.abs(y1 - y2)
-  return dx <= 1 && dy <= 1 && !(dx === 0 && dy === 0)
-}
-
-/**
- * The window the board draws: everything placed, plus one ring of cells around
- * it. The ring is always drawn even when no more organoids may be placed, so
- * the board does not resize under the player's finger when they reach the cap.
- */
-function boundsOf(organoids) {
-  if (organoids.length === 0) {
-    return { minX: -1, maxX: 1, minY: -1, maxY: 1 }
-  }
-  const xs = organoids.map((o) => o.x)
-  const ys = organoids.map((o) => o.y)
-  return {
-    minX: Math.min(...xs) - 1,
-    maxX: Math.max(...xs) + 1,
-    minY: Math.min(...ys) - 1,
-    maxY: Math.max(...ys) + 1,
-  }
-}
-
-/** A vein bows rather than running straight, so the organism looks grown. */
-function veinPath(x1, y1, x2, y2) {
-  const bow = 5
-  const mx = (x1 + x2) / 2 + ((y2 - y1) / PITCH) * bow
-  const my = (y1 + y2) / 2 - ((x2 - x1) / PITCH) * bow
-  return `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`
-}
-
-/** A slight lean, deterministic so a die does not jitter between renders. */
-function tiltOf(x, y) {
-  return ((((x * 7 + y * 13) % 7) + 7) % 7) - 3
-}
-
 export function OrganoidGrid({
   characterId,
   organoids,
@@ -80,7 +30,7 @@ export function OrganoidGrid({
   const { t } = useTranslation()
   const [picker, setPicker] = useState(null)
 
-  const bounds = boundsOf(organoids)
+  const bounds = boundsOf(organoids, 1)
   const cols = bounds.maxX - bounds.minX + 1
   const rows = bounds.maxY - bounds.minY + 1
   const width = cols * PITCH - GAP
@@ -122,19 +72,7 @@ export function OrganoidGrid({
     }
   }
 
-  const strong = []
-  const weak = []
-  for (let i = 0; i < organoids.length; i++) {
-    for (let j = i + 1; j < organoids.length; j++) {
-      const a = organoids[i]
-      const b = organoids[j]
-      const dx = Math.abs(a.x - b.x)
-      const dy = Math.abs(a.y - b.y)
-      const d = veinPath(cx(a.x), cy(a.y), cx(b.x), cy(b.y))
-      if (dx + dy === 1) strong.push({ key: `${a.id}-${b.id}`, d })
-      else if (dx === 1 && dy === 1) weak.push({ key: `${a.id}-${b.id}`, d })
-    }
-  }
+  const { strong, weak } = connectionsOf(organoids, cx, cy, PITCH, 5)
 
   function openPlace(x, y) {
     setPicker({ mode: 'place', x, y })

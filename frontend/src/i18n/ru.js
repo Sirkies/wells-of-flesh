@@ -56,8 +56,6 @@ export const ru = {
   'auth.yourCode': 'Ваш код: {code}',
   'auth.signOut': 'Выйти',
 
-  'dm.pendingTitle': 'Экран мастера',
-  'dm.pendingBody': 'Экран мастера ещё не сделан.',
 
   'error.createAccount': 'Не удалось создать аккаунт: {status}',
   'error.signIn': 'Код не распознан.',
@@ -72,4 +70,15 @@ export const ru = {
   'diagonal.locked': 'Закреплённых диагональных выборов: {count}',
   'diagonal.reset': 'Сбросить',
   'error.resetDiagonalChoices': 'Не удалось сбросить выбор: {status}',
+
+  'dm.empty': 'Персонажей пока нет.',
+  'dm.unowned': 'Без игрока',
+  'dm.awaiting': 'ждёт выбора',
+  'dm.abbr.power': 'Мощь',
+  'dm.abbr.coordination': 'Коорд',
+  'dm.abbr.impulse': 'Импульс',
+  'dm.abbr.gnosis': 'Гнозис',
+  'dm.abbr.calculation': 'Кальк',
+  'dm.abbr.reception': 'Рецеп',
+  'error.fetchAccounts': 'Не удалось загрузить игроков: {status}',
 }

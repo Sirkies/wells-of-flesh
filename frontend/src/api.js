@@ -110,3 +110,8 @@ export async function resetDiagonalChoices(characterId) {
     'error.resetDiagonalChoices',
   )
 }
+
+/** The player roster a DM needs to attribute characters. DMs only. */
+export async function fetchAccounts() {
+  return request(`${BASE_URL}/accounts`, undefined, 'error.fetchAccounts')
+}

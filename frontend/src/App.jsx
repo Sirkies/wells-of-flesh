@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import {
   createCharacter,
   deleteCharacter,
+  fetchAccounts,
   fetchCharacters,
   fetchMe,
   lockDiagonalChoice,
   resetDiagonalChoices,
 } from './api'
 import { DiagonalChoiceDialog } from './DiagonalChoiceDialog'
+import { DmRoster } from './DmRoster'
 import { LOCALE_NAMES, LOCALES } from './i18n/dictionaries'
 import { describeError, useTranslation } from './i18n/translate'
 import { OrganoidGrid } from './OrganoidGrid'
@@ -25,15 +27,25 @@ const STAT_FIELDS = [
   'health',
 ]
 
-function choiceKey(characterId, pending) {
-  return `${characterId}:${pending.firstX},${pending.firstY}-${pending.secondX},${pending.secondY}`
+/**
+ * Identifies a put-off choice by the two organoids that form the pair, not by
+ * the cells they sit on. Tearing one off and placing another on the same cell
+ * makes a new organoid with a new id, so the question is asked again — keying
+ * by coordinates made those two situations indistinguishable and left a
+ * dismissed choice permanently unanswerable.
+ */
+function choiceKey(character, pending) {
+  const organoids = character.organoids ?? []
+  const first = organoids.find((o) => o.x === pending.firstX && o.y === pending.firstY)
+  const second = organoids.find((o) => o.x === pending.secondX && o.y === pending.secondY)
+  return `${character.id}:${first?.id}-${second?.id}`
 }
 
 /** The first unanswered diagonal synergy the player has not put off. */
 function findActiveChoice(characters, deferred) {
   for (const character of characters) {
     const pending = (character.pendingDiagonalChoices ?? []).find(
-      (candidate) => !deferred.has(choiceKey(character.id, candidate)),
+      (candidate) => !deferred.has(choiceKey(character, candidate)),
     )
     if (pending) {
       return { character, pending }
@@ -53,37 +65,23 @@ function App() {
   const [error, setError] = useState(null)
   const [deferredChoices, setDeferredChoices] = useState(() => new Set())
   const [codeShown, setCodeShown] = useState(false)
+  const [players, setPlayers] = useState([])
+  const [expandedId, setExpandedId] = useState(null)
+  // A DM only gets the dialog for the character they deliberately opened.
+  const [resolvingId, setResolvingId] = useState(null)
 
   function loadCharacters() {
-    fetchCharacters()
-      .then((loaded) => {
-        setCharacters(loaded)
-        pruneDeferred(loaded)
-      })
-      .catch(setError)
+    fetchCharacters().then(setCharacters).catch(setError)
   }
+
 
   /**
-   * Forget deferrals whose synergy no longer exists. Putting it off means "not
-   * now", not "never": without this, a choice dismissed once could never be
-   * asked again, because the key is the pair's coordinates and reforming the
-   * same pair reproduces it exactly.
+   * Brings a character's put-off choices back. For a DM it also names the
+   * character being worked on, which is what lets the dialog open at all —
+   * see how activeChoice is picked below.
    */
-  function pruneDeferred(loaded) {
-    setDeferredChoices((current) => {
-      if (current.size === 0) return current
-      const live = new Set()
-      loaded.forEach((character) => {
-        const pendings = character.pendingDiagonalChoices ?? []
-        pendings.forEach((pending) => live.add(choiceKey(character.id, pending)))
-      })
-      const kept = new Set([...current].filter((key) => live.has(key)))
-      return kept.size === current.size ? current : kept
-    })
-  }
-
-  /** Brings a character's put-off choices back, so the dialog can be reopened. */
   function handleResumeChoices(characterId) {
+    setResolvingId(characterId)
     setDeferredChoices(
       (current) => new Set([...current].filter((key) => !key.startsWith(`${characterId}:`))),
     )
@@ -124,6 +122,13 @@ function App() {
     if (account && !checkingSession) {
       loadCharacters()
     }
+  }, [account, checkingSession])
+
+  // Only a DM may read the roster, and only a DM needs it — it is what turns a
+  // character's playerId into the name of the person sitting at the table.
+  useEffect(() => {
+    if (account?.role !== 'DM' || checkingSession) return
+    fetchAccounts().then(setPlayers).catch(setError)
   }, [account, checkingSession])
 
   function handleSignedIn(signedIn) {
@@ -179,7 +184,7 @@ function App() {
   }
 
   function handleDeferDiagonal(character, pending) {
-    setDeferredChoices((current) => new Set(current).add(choiceKey(character.id, pending)))
+    setDeferredChoices((current) => new Set(current).add(choiceKey(character, pending)))
   }
 
   const localeSwitch = (
@@ -211,8 +216,9 @@ function App() {
     )
   }
 
-  const activeChoice = findActiveChoice(characters, deferredChoices)
   const isDm = account.role === 'DM'
+  const askable = isDm ? characters.filter((character) => character.id === resolvingId) : characters
+  const activeChoice = findActiveChoice(askable, deferredChoices)
 
   return (
     <div className="page">
@@ -242,10 +248,16 @@ function App() {
       {error && <p className="error">{describeError(t, error)}</p>}
 
       {isDm ? (
-        <div className="dm-pending">
-          <h2>{t('dm.pendingTitle')}</h2>
-          <p>{t('dm.pendingBody')}</p>
-        </div>
+        <DmRoster
+          characters={characters}
+          players={players}
+          expandedId={expandedId}
+          onToggle={setExpandedId}
+          onUpdated={loadCharacters}
+          onError={setError}
+          onResetChoices={handleResetChoices}
+          onResumeChoices={handleResumeChoices}
+        />
       ) : (
         <>
           <form onSubmit={handleCreate} className="create-form">

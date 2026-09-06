@@ -56,8 +56,6 @@ export const en = {
   'auth.yourCode': 'Your code: {code}',
   'auth.signOut': 'Sign out',
 
-  'dm.pendingTitle': 'DM view',
-  'dm.pendingBody': 'The DM view has not been built yet.',
 
   'error.createAccount': 'Failed to create account: {status}',
   'error.signIn': 'That code was not recognised.',
@@ -72,4 +70,15 @@ export const en = {
   'diagonal.locked': 'Locked diagonal choices: {count}',
   'diagonal.reset': 'Reset',
   'error.resetDiagonalChoices': 'Failed to reset the choice: {status}',
+
+  'dm.empty': 'No characters yet.',
+  'dm.unowned': 'No player',
+  'dm.awaiting': 'awaiting a choice',
+  'dm.abbr.power': 'Power',
+  'dm.abbr.coordination': 'Coord',
+  'dm.abbr.impulse': 'Impulse',
+  'dm.abbr.gnosis': 'Gnosis',
+  'dm.abbr.calculation': 'Calc',
+  'dm.abbr.reception': 'Recep',
+  'error.fetchAccounts': 'Failed to fetch players: {status}',
 }

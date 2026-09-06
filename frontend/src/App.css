@@ -477,12 +477,6 @@
   margin-bottom: 1rem;
 }
 
-.dm-pending {
-  border: 1px dashed #999;
-  border-radius: 8px;
-  padding: 1.5rem;
-  color: #777;
-}
 
 .board-target {
   fill: none;
@@ -525,4 +519,175 @@
 
 .pending-choices.locked .link-button {
   color: #b98a80;
+}
+
+/*
+ * The roster. A DM scans many characters on a phone, so a row leads with the
+ * organism cropped to its occupied cells and six stats in fixed columns —
+ * fixed so the eye learns the positions and can compare straight down one.
+ */
+.roster {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  text-align: left;
+}
+
+.roster-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.roster-group-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.roster-player {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e0b25a;
+}
+
+.roster-rule {
+  flex-grow: 1;
+  height: 1px;
+  background: rgba(224, 178, 90, 0.22);
+}
+
+.roster-count {
+  font-size: 0.75rem;
+  color: #8c6058;
+}
+
+.roster-card {
+  border: 1px solid rgba(207, 138, 36, 0.16);
+  border-radius: 14px;
+  background: rgba(207, 138, 36, 0.05);
+  overflow: hidden;
+}
+
+.roster-card.open {
+  border-color: rgba(207, 138, 36, 0.42);
+  background: rgba(207, 138, 36, 0.1);
+}
+
+.roster-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.7rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.organism-thumb {
+  flex-shrink: 0;
+}
+
+.thumb-vein-strong {
+  stroke: #b8323a;
+  stroke-width: 3.5;
+  fill: none;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.thumb-vein-weak {
+  stroke: #8e2a2f;
+  stroke-width: 1;
+  fill: none;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.roster-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.roster-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.roster-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #f4dfc4;
+}
+
+.roster-flag {
+  font-size: 0.7rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  color: #f0b44e;
+  background: rgba(240, 180, 78, 0.14);
+  border: 1px solid rgba(240, 180, 78, 0.4);
+}
+
+.roster-chevron {
+  margin-left: auto;
+  color: #a06a63;
+  flex-shrink: 0;
+  transition: transform 120ms ease;
+}
+
+.roster-chevron.open {
+  transform: rotate(180deg);
+}
+
+.roster-stats {
+  display: flex;
+  gap: 2px;
+}
+
+.roster-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.roster-stat-label {
+  font-size: 0.56rem;
+  color: #a8776c;
+  white-space: nowrap;
+}
+
+.roster-stat-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f4dfc4;
+}
+
+.roster-detail {
+  padding: 0 0.7rem 0.7rem;
+}
+
+/* Wide enough to read the roster beside the open board rather than under it. */
+@media (min-width: 900px) {
+  .roster-card.open {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .roster-detail {
+    padding: 0.7rem 0.7rem 0.7rem 0;
+  }
 }
