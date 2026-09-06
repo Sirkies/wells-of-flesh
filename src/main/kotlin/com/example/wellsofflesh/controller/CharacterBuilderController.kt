@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController
 data class CreateCharacterRequest(val name: String)
 data class AddOrganoidRequest(val x: Int, val y: Int, val statValue: Int)
 data class UpdateOrganoidRequest(val statValue: Int)
+data class ItemRequest(val name: String)
 data class LockDiagonalChoiceRequest(
     val firstX: Int,
     val firstY: Int,
@@ -127,6 +128,46 @@ class CharacterBuilderController(
             request.targetX,
             request.targetY,
         ) ?: return ResponseEntity.badRequest().build()
+        return ResponseEntity.ok(updated)
+    }
+
+    @PostMapping("/{characterId}/items")
+    fun addItem(
+        @PathVariable characterId: Int,
+        @RequestBody request: ItemRequest,
+        @RequestHeader(PLAYER_CODE_HEADER, required = false) code: String?,
+    ): ResponseEntity<Character> {
+        val caller = caller(code) ?: return ResponseEntity.status(401).build()
+        if (!mayEdit(characterId, caller)) return ResponseEntity.status(403).build()
+        val updated = characterBuilderService.addItem(characterId, request.name)
+            ?: return ResponseEntity.badRequest().build()
+        return ResponseEntity.ok(updated)
+    }
+
+    @PostMapping("/{characterId}/items/{itemId}/update")
+    fun renameItem(
+        @PathVariable characterId: Int,
+        @PathVariable itemId: Long,
+        @RequestBody request: ItemRequest,
+        @RequestHeader(PLAYER_CODE_HEADER, required = false) code: String?,
+    ): ResponseEntity<Character> {
+        val caller = caller(code) ?: return ResponseEntity.status(401).build()
+        if (!mayEdit(characterId, caller)) return ResponseEntity.status(403).build()
+        val updated = characterBuilderService.renameItem(characterId, itemId, request.name)
+            ?: return ResponseEntity.badRequest().build()
+        return ResponseEntity.ok(updated)
+    }
+
+    @PostMapping("/{characterId}/items/{itemId}/remove")
+    fun removeItem(
+        @PathVariable characterId: Int,
+        @PathVariable itemId: Long,
+        @RequestHeader(PLAYER_CODE_HEADER, required = false) code: String?,
+    ): ResponseEntity<Character> {
+        val caller = caller(code) ?: return ResponseEntity.status(401).build()
+        if (!mayEdit(characterId, caller)) return ResponseEntity.status(403).build()
+        val updated = characterBuilderService.removeItem(characterId, itemId)
+            ?: return ResponseEntity.badRequest().build()
         return ResponseEntity.ok(updated)
     }
 

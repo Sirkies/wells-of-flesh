@@ -10,6 +10,7 @@ import {
 } from './api'
 import { DiagonalChoiceDialog } from './DiagonalChoiceDialog'
 import { DmRoster } from './DmRoster'
+import { Inventory } from './Inventory'
 import { LOCALE_NAMES, LOCALES } from './i18n/dictionaries'
 import { describeError, useTranslation } from './i18n/translate'
 import { OrganoidGrid } from './OrganoidGrid'
@@ -381,6 +382,13 @@ function App() {
                   characterId={character.id}
                   organoids={character.organoids}
                   strengthenedCells={character.strengthenedCells}
+                  onUpdated={loadCharacters}
+                  onError={setError}
+                />
+
+                <Inventory
+                  characterId={character.id}
+                  items={character.items}
                   onUpdated={loadCharacters}
                   onError={setError}
                 />

@@ -61,6 +61,18 @@ class CharacterBuilderService(private val characterRepository: CharacterReposito
         return characterRepository.removeOrganoid(characterId, organoidId)
     }
 
+    fun addItem(characterId: Int, name: String): Character? {
+        return characterRepository.addItem(characterId, name)
+    }
+
+    fun renameItem(characterId: Int, itemId: Long, name: String): Character? {
+        return characterRepository.renameItem(characterId, itemId, name)
+    }
+
+    fun removeItem(characterId: Int, itemId: Long): Character? {
+        return characterRepository.removeItem(characterId, itemId)
+    }
+
     fun clearDiagonalChoices(characterId: Int): Character? {
         return characterRepository.clearDiagonalChoices(characterId)
     }

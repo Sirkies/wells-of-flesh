@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.OneToMany
+import jakarta.persistence.OrderBy
 import jakarta.persistence.Table
 import jakarta.persistence.Transient
 import kotlin.math.abs
@@ -33,7 +34,11 @@ class Character(
     var organoids: MutableList<Organoid> = mutableListOf(),
     @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
     @JoinColumn(name = "character_id")
-    var diagonalChoices: MutableList<DiagonalChoice> = mutableListOf()) {
+    var diagonalChoices: MutableList<DiagonalChoice> = mutableListOf(),
+    @OneToMany(cascade = [CascadeType.ALL], orphanRemoval = true)
+    @JoinColumn(name = "character_id")
+    @OrderBy("id")
+    var items: MutableList<Item> = mutableListOf()) {
 
     companion object {
         val STAT_BY_VALUE = mapOf(

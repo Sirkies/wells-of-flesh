@@ -85,4 +85,14 @@ export const en = {
   'dm.live': 'Updates on its own while this tab is open',
 
   'dm.unknownPlayer': 'Player #{id}',
+
+  'inventory.title': 'Inventory',
+  'inventory.empty': 'Nothing carried.',
+  'inventory.newItem': 'Item name',
+  'inventory.add': 'Add',
+  'inventory.remove': 'remove',
+  'inventory.itemLabel': 'Item name',
+  'error.addItem': 'Failed to add the item: {status}',
+  'error.renameItem': 'Failed to rename the item: {status}',
+  'error.removeItem': 'Failed to remove the item: {status}',
 }

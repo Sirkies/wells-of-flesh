@@ -1,5 +1,6 @@
 import { useTranslation } from './i18n/translate'
 import { OrganismThumb } from './OrganismThumb'
+import { Inventory } from './Inventory'
 import { OrganoidGrid } from './OrganoidGrid'
 
 /** Fixed order and short labels, so a DM can compare straight down a column. */
@@ -152,6 +153,13 @@ export function DmRoster({
                       characterId={character.id}
                       organoids={character.organoids}
                       strengthenedCells={character.strengthenedCells}
+                      onUpdated={onUpdated}
+                      onError={onError}
+                    />
+
+                    <Inventory
+                      characterId={character.id}
+                      items={character.items}
                       onUpdated={onUpdated}
                       onError={onError}
                     />

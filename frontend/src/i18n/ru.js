@@ -85,4 +85,14 @@ export const ru = {
   'dm.live': 'Обновляется само, пока вкладка открыта',
 
   'dm.unknownPlayer': 'Игрок №{id}',
+
+  'inventory.title': 'Инвентарь',
+  'inventory.empty': 'Ничего не несёт.',
+  'inventory.newItem': 'Название предмета',
+  'inventory.add': 'Добавить',
+  'inventory.remove': 'убрать',
+  'inventory.itemLabel': 'Название предмета',
+  'error.addItem': 'Не удалось добавить предмет: {status}',
+  'error.renameItem': 'Не удалось переименовать предмет: {status}',
+  'error.removeItem': 'Не удалось убрать предмет: {status}',
 }

@@ -115,3 +115,23 @@ export async function resetDiagonalChoices(characterId) {
 export async function fetchAccounts() {
   return request(`${BASE_URL}/accounts`, undefined, 'error.fetchAccounts')
 }
+
+export async function addItem(characterId, name) {
+  return request(`${CHARACTERS_URL}/${characterId}/items`, postJson({ name }), 'error.addItem')
+}
+
+export async function renameItem(characterId, itemId, name) {
+  return request(
+    `${CHARACTERS_URL}/${characterId}/items/${itemId}/update`,
+    postJson({ name }),
+    'error.renameItem',
+  )
+}
+
+export async function removeItem(characterId, itemId) {
+  return request(
+    `${CHARACTERS_URL}/${characterId}/items/${itemId}/remove`,
+    { method: 'POST' },
+    'error.removeItem',
+  )
+}
