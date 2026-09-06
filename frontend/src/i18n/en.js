@@ -81,4 +81,6 @@ export const en = {
   'dm.abbr.calculation': 'Calc',
   'dm.abbr.reception': 'Recep',
   'error.fetchAccounts': 'Failed to fetch players: {status}',
+
+  'dm.live': 'Updates on its own while this tab is open',
 }

@@ -53,6 +53,7 @@ export function DmRoster({
 
   return (
     <div className="roster">
+      <p className="roster-live">{t('dm.live')}</p>
       {groups.map((group) => (
         <div key={group.key} className="roster-group">
           <div className="roster-group-header">

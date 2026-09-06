@@ -81,4 +81,6 @@ export const ru = {
   'dm.abbr.calculation': 'Кальк',
   'dm.abbr.reception': 'Рецеп',
   'error.fetchAccounts': 'Не удалось загрузить игроков: {status}',
+
+  'dm.live': 'Обновляется само, пока вкладка открыта',
 }

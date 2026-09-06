@@ -17,6 +17,14 @@ import { clearSession, readSession, writeSession } from './session'
 import { WelcomeScreen } from './WelcomeScreen'
 import './App.css'
 
+/*
+ * Ten seconds keeps a session feeling live without the roster becoming a
+ * pointless load on a free instance. The database stays awake at any interval
+ * under its idle timeout, so this number is about responsiveness, not cost —
+ * what bounds the cost is only polling a visible tab.
+ */
+const POLL_INTERVAL_MS = 10000
+
 const STAT_FIELDS = [
   'power',
   'impulse',
@@ -73,6 +81,49 @@ function App() {
   function loadCharacters() {
     fetchCharacters().then(setCharacters).catch(setError)
   }
+
+  const isDm = account?.role === 'DM'
+  const askable = isDm ? characters.filter((character) => character.id === resolvingId) : characters
+  const activeChoice = account ? findActiveChoice(askable, deferredChoices) : null
+  const choiceOpen = activeChoice !== null
+
+  /**
+   * The DM's roster shows other people's work, so it refreshes itself rather
+   * than waiting to be reloaded — during a session players are editing
+   * constantly and a stale board is worse than useless.
+   *
+   * It only runs while the tab is actually being looked at. The database is on
+   * a plan that suspends when idle and bills compute by the hour, so a roster
+   * polling from a forgotten tab would hold it awake for days and spend the
+   * monthly allowance on nobody. Coming back to the tab refreshes at once
+   * rather than waiting out the interval.
+   *
+   * Polling pauses while a choice is on screen: answering it writes, and
+   * swapping the question out from under the DM mid-tap would be worse than a
+   * few seconds of staleness. Failures are swallowed — a blip should leave the
+   * last good roster up, not replace it with an error.
+   */
+  useEffect(() => {
+    if (!isDm || checkingSession || choiceOpen) return undefined
+
+    let cancelled = false
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return
+      fetchCharacters()
+        .then((loaded) => {
+          if (!cancelled) setCharacters(loaded)
+        })
+        .catch(() => {})
+    }
+
+    const timer = setInterval(refresh, POLL_INTERVAL_MS)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [isDm, checkingSession, choiceOpen])
 
 
   /**
@@ -215,10 +266,6 @@ function App() {
       </div>
     )
   }
-
-  const isDm = account.role === 'DM'
-  const askable = isDm ? characters.filter((character) => character.id === resolvingId) : characters
-  const activeChoice = findActiveChoice(askable, deferredChoices)
 
   return (
     <div className="page">
