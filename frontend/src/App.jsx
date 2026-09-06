@@ -114,6 +114,14 @@ function App() {
           if (!cancelled) setCharacters(loaded)
         })
         .catch(() => {})
+      // The player list has to come along. Polling characters alone meant a
+      // player who signed up after this page loaded was unknown here, and their
+      // character was filed under "no player" — with an owner it did have.
+      fetchAccounts()
+        .then((loaded) => {
+          if (!cancelled) setPlayers(loaded)
+        })
+        .catch(() => {})
     }
 
     const timer = setInterval(refresh, POLL_INTERVAL_MS)

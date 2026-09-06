@@ -16,21 +16,33 @@ const STAT_COLUMNS = [
  * Characters gathered under the player who owns them. Characters made before
  * accounts existed have no owner and land in a group of their own rather than
  * being hidden, since a DM is the only one who can still see them.
+ *
+ * An owner this page has not heard of yet is a different thing from no owner,
+ * and is not labelled as one: the player list can briefly trail the characters
+ * when somebody signs up mid-session. It resolves itself on the next refresh.
  */
 function groupByPlayer(characters, players) {
   const byId = new Map(players.map((player) => [player.id, player]))
   const groups = new Map()
   characters.forEach((character) => {
-    const key = character.playerId ?? 'unowned'
+    const owned = character.playerId !== null && character.playerId !== undefined
+    const key = owned ? character.playerId : 'unowned'
     if (!groups.has(key)) {
-      groups.set(key, { key, player: byId.get(character.playerId) ?? null, characters: [] })
+      groups.set(key, {
+        key,
+        owned,
+        player: byId.get(character.playerId) ?? null,
+        characters: [],
+      })
     }
     groups.get(key).characters.push(character)
   })
   return [...groups.values()].sort((a, b) => {
-    if (!a.player) return 1
-    if (!b.player) return -1
-    return a.player.name.localeCompare(b.player.name)
+    if (!a.owned) return 1
+    if (!b.owned) return -1
+    const nameA = a.player?.name ?? String(a.key)
+    const nameB = b.player?.name ?? String(b.key)
+    return nameA.localeCompare(nameB)
   })
 }
 
@@ -58,7 +70,8 @@ export function DmRoster({
         <div key={group.key} className="roster-group">
           <div className="roster-group-header">
             <span className="roster-player">
-              {group.player ? group.player.name : t('dm.unowned')}
+              {group.player?.name ??
+                (group.owned ? t('dm.unknownPlayer', { id: group.key }) : t('dm.unowned'))}
             </span>
             <span className="roster-rule" />
             <span className="roster-count">{group.characters.length}</span>

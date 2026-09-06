@@ -83,4 +83,6 @@ export const ru = {
   'error.fetchAccounts': 'Не удалось загрузить игроков: {status}',
 
   'dm.live': 'Обновляется само, пока вкладка открыта',
+
+  'dm.unknownPlayer': 'Игрок №{id}',
 }

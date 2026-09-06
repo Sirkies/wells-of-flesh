@@ -83,4 +83,6 @@ export const en = {
   'error.fetchAccounts': 'Failed to fetch players: {status}',
 
   'dm.live': 'Updates on its own while this tab is open',
+
+  'dm.unknownPlayer': 'Player #{id}',
 }
