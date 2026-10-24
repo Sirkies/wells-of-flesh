@@ -78,8 +78,7 @@ class CharacterRepository(private val jpaRepository: CharacterJpaRepository) {
     fun removeOrganoid(characterId: Int, organoidId: Long): Boolean {
         val character = jpaRepository.findById(characterId.toLong()).orElse(null) ?: return false
         val target = character.organoids.find { it.id == organoidId } ?: return false
-        if (target.isRed) return false
-        character.organoids.remove(target)
+        if (!character.tearOff(target)) return false
         character.recalculateStats()
         jpaRepository.save(character)
         return true

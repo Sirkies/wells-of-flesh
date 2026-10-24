@@ -159,6 +159,98 @@
   dominant-baseline: central;
 }
 
+/* Breaths left on each die. It reads quietly until the die has taken damage. */
+.breaths-badge rect {
+  fill: rgba(30, 7, 11, 0.88);
+  stroke: rgba(207, 138, 36, 0.45);
+  stroke-width: 1;
+}
+
+.breaths-badge text {
+  font-family: system-ui, sans-serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: #e9cfa8;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.breaths-badge.wounded rect {
+  stroke: #e0505a;
+}
+
+.breaths-badge.wounded text {
+  fill: #ff9a8f;
+}
+
+.breaths-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(207, 138, 36, 0.2);
+}
+
+.breaths-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breaths-step {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 10px;
+  border: 1px solid rgba(207, 138, 36, 0.4);
+  background: rgba(207, 138, 36, 0.12);
+  color: #f0b44e;
+  cursor: pointer;
+}
+
+.breaths-step:hover:not(:disabled),
+.breaths-step:focus-visible {
+  border-color: #f0b44e;
+  outline: none;
+}
+
+.breaths-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.breaths-input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 6px 4px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  border-radius: 8px;
+  border: 1px solid rgba(207, 138, 36, 0.3);
+  background: rgba(0, 0, 0, 0.3);
+  color: #f4dfc4;
+}
+
+.breaths-max {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: #b98a80;
+}
+
+.breaths-hint {
+  font-size: 10px;
+  line-height: 1.35;
+  color: #8c6058;
+}
+
 /* Catches the tap that dismisses the picker, without blocking the picker itself. */
 .picker-scrim {
   position: absolute;
@@ -677,6 +769,70 @@
 
 .roster-detail {
   padding: 0 0.7rem 0.7rem;
+}
+
+/* One-tap damage from the roster, without opening the character. */
+.roster-wounds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0 0.7rem 0.6rem;
+}
+
+.wound-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.25rem 0.2rem 0.3rem;
+  font: inherit;
+  font-size: 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(207, 138, 36, 0.3);
+  background: rgba(0, 0, 0, 0.2);
+  color: #e9cfa8;
+  cursor: pointer;
+}
+
+.wound-chip:hover,
+.wound-chip:focus-visible {
+  border-color: #e0505a;
+  outline: none;
+}
+
+.wound-chip.wounded .wound-count {
+  color: #ff9a8f;
+}
+
+.wound-chip.critical {
+  border-color: rgba(224, 80, 90, 0.7);
+}
+
+.wound-chip.critical .wound-count {
+  color: #ff6b6b;
+}
+
+.wound-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 0.35rem;
+  font-weight: 700;
+  color: #140d0a;
+  background: radial-gradient(70% 70% at 35% 28%, #f0b44e 0%, #cf8a24 60%, #9c5f16 100%);
+}
+
+.wound-count {
+  font-weight: 700;
+}
+
+.wound-minus {
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  font-weight: 700;
+  color: #ffd6d0;
+  background: rgba(158, 32, 41, 0.75);
 }
 
 /* Wide enough to read the roster beside the open board rather than under it. */

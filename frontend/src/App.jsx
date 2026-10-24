@@ -341,7 +341,10 @@ function App() {
                 <ul className="stats">
                   {STAT_FIELDS.map((field) => (
                     <li key={field}>
-                      {t(`stat.${field}`)}: {character[field]}
+                      {t(`stat.${field}`)}:{' '}
+                      {field === 'health'
+                        ? `${character.currentHealth}/${character.health}`
+                        : character[field]}
                     </li>
                   ))}
                 </ul>

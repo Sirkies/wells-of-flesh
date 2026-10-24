@@ -62,7 +62,14 @@ export const ru = {
 
   'board.pickFace': 'Выбор грани',
   'board.place': 'Поставить органоид в ({x}, {y})',
-  'board.die': 'Органоид {value}: {stat} в ({x}, {y})',
+  'board.die': 'Органоид {value}: {stat} в ({x}, {y}), дыхания {current}/{max}',
+
+  'breaths.title': 'Дыхания',
+  'breaths.value': 'Осталось дыханий из {max}',
+  'breaths.damage': 'Получить 1 урон',
+  'breaths.heal': 'Восстановить 1 дыхание',
+  'breaths.hint': 'На 0 органоид отрывается вместе со всем, что держится на нём.',
+  'error.setHealth': 'Не удалось изменить дыхания: {status}',
 
   'diagonal.pending': 'Диагональные синергии без выбора: {count}',
   'diagonal.resume': 'Выбрать',
@@ -80,6 +87,8 @@ export const ru = {
   'dm.abbr.gnosis': 'Гнозис',
   'dm.abbr.calculation': 'Кальк',
   'dm.abbr.reception': 'Рецеп',
+  'dm.abbr.health': 'ХП',
+  'dm.wound': 'Нанести 1 урон органоиду {value} в ({x}, {y}), осталось дыханий: {current}/{max}',
   'error.fetchAccounts': 'Не удалось загрузить игроков: {status}',
 
   'dm.live': 'Обновляется само, пока вкладка открыта',

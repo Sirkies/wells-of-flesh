@@ -62,7 +62,14 @@ export const en = {
 
   'board.pickFace': 'Choose a face',
   'board.place': 'Place an organoid at ({x}, {y})',
-  'board.die': 'Organoid {value}: {stat} at ({x}, {y})',
+  'board.die': 'Organoid {value}: {stat} at ({x}, {y}), breaths {current}/{max}',
+
+  'breaths.title': 'Breaths',
+  'breaths.value': 'Breaths left, out of {max}',
+  'breaths.damage': 'Take 1 damage',
+  'breaths.heal': 'Restore 1 breath',
+  'breaths.hint': 'At 0 it is torn off, with everything that hangs on it.',
+  'error.setHealth': 'Failed to change breaths: {status}',
 
   'diagonal.pending': 'Diagonal synergies awaiting a choice: {count}',
   'diagonal.resume': 'Choose',
@@ -80,6 +87,8 @@ export const en = {
   'dm.abbr.gnosis': 'Gnosis',
   'dm.abbr.calculation': 'Calc',
   'dm.abbr.reception': 'Recep',
+  'dm.abbr.health': 'HP',
+  'dm.wound': 'Deal 1 damage to organoid {value} at ({x}, {y}), {current}/{max} breaths left',
   'error.fetchAccounts': 'Failed to fetch players: {status}',
 
   'dm.live': 'Updates on its own while this tab is open',

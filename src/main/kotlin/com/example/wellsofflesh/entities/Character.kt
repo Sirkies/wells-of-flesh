@@ -161,10 +161,52 @@ class Character(
                     organoidHealth += 1
                 }
             }
+            // Damage taken survives a change of maximum. A gained neighbour adds
+            // its breaths on top of what is left; a lost one only lowers the
+            // ceiling, so what is left is capped rather than reduced further.
+            val previousMax = organoid.health
+            organoid.currentHealth = if (organoidHealth >= previousMax) {
+                organoid.currentHealth + (organoidHealth - previousMax)
+            } else {
+                minOf(organoid.currentHealth, organoidHealth)
+            }
             organoid.health = organoidHealth
         }
 
         health = organoids.sumOf { it.health }
+    }
+
+    /** Breaths left across every organoid, the counterpart of [health]. */
+    @get:Transient
+    val currentHealth: Int
+        get() = organoids.sumOf { it.currentHealth }
+
+    /**
+     * Tears [target] off, and with it everything that was only attached through
+     * it: per the design doc, losing an intermediate organoid takes whatever
+     * hangs beyond it. What stays is whatever still reaches the red organoid,
+     * diagonally or orthogonally. The red organoid itself never comes off.
+     *
+     * Stats are not recalculated here; the caller does that once it is done.
+     */
+    fun tearOff(target: Organoid): Boolean {
+        if (target.isRed || organoids.none { it === target }) return false
+        organoids.removeIf { it === target }
+
+        // Without an anchor there is nothing to measure attachment against, and
+        // dropping the whole board would be worse than leaving it as it is.
+        val anchor = organoids.find { it.isRed } ?: return true
+        val attached = mutableListOf(anchor)
+        var frontier = listOf(anchor)
+        while (frontier.isNotEmpty()) {
+            frontier = organoids.filter { candidate ->
+                attached.none { it === candidate } &&
+                    frontier.any { isOrthogonal(it, candidate) || isDiagonal(it, candidate) }
+            }
+            attached.addAll(frontier)
+        }
+        organoids.removeIf { candidate -> attached.none { it === candidate } }
+        return true
     }
 
     /**

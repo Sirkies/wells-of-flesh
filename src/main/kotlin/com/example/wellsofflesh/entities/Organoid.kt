@@ -1,5 +1,6 @@
 package com.example.wellsofflesh.entities
 
+import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
 import jakarta.persistence.GenerationType
@@ -16,5 +17,9 @@ class Organoid(
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null,
+    /** Breaths at most, from the neighbours. Recomputed with the stats, never set by hand. */
     var health: Int = 0,
+    /** Breaths left. Reaching 0 tears the organoid off; see [Character.tearOff]. */
+    @Column(name = "current_health")
+    var currentHealth: Int = 0,
 )

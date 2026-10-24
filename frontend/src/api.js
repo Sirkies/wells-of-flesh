@@ -95,6 +95,27 @@ export async function removeOrganoid(characterId, organoidId) {
   )
 }
 
+/** Sets the breaths an organoid has left. 0 tears it off; the whole character comes back. */
+export async function setOrganoidHealth(characterId, organoidId, value) {
+  return request(
+    `${CHARACTERS_URL}/${characterId}/organoids/${organoidId}/health`,
+    postJson({ value }),
+    'error.setHealth',
+  )
+}
+
+/**
+ * Moves the breaths by a step rather than to a value, so a player and the DM
+ * tapping at once both count instead of one overwriting the other.
+ */
+export async function adjustOrganoidHealth(characterId, organoidId, delta) {
+  return request(
+    `${CHARACTERS_URL}/${characterId}/organoids/${organoidId}/health/adjust`,
+    postJson({ delta }),
+    'error.setHealth',
+  )
+}
+
 export async function lockDiagonalChoice(characterId, choice) {
   return request(
     `${CHARACTERS_URL}/${characterId}/diagonal-choices`,

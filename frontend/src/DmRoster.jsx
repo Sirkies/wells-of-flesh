@@ -1,3 +1,4 @@
+import { adjustOrganoidHealth } from './api'
 import { useTranslation } from './i18n/translate'
 import { OrganismThumb } from './OrganismThumb'
 import { Inventory } from './Inventory'
@@ -47,6 +48,17 @@ function groupByPlayer(characters, players) {
   })
 }
 
+/**
+ * The organoids a DM can hit straight from the roster, in reading order so the
+ * chips line up with the thumbnail beside them. The red organoid is
+ * invulnerable for now and is left out.
+ */
+function woundableOf(character) {
+  return (character.organoids ?? [])
+    .filter((organoid) => !organoid.isRed)
+    .sort((a, b) => a.y - b.y || a.x - b.x)
+}
+
 export function DmRoster({
   characters,
   players,
@@ -59,6 +71,15 @@ export function DmRoster({
 }) {
   const { t } = useTranslation()
   const groups = groupByPlayer(characters, players)
+
+  async function wound(characterId, organoidId) {
+    try {
+      await adjustOrganoidHealth(characterId, organoidId, -1)
+      onUpdated()
+    } catch (err) {
+      onError(err)
+    }
+  }
 
   if (characters.length === 0) {
     return <p>{t('dm.empty')}</p>
@@ -82,46 +103,88 @@ export function DmRoster({
             const open = character.id === expandedId
             const pending = (character.pendingDiagonalChoices ?? []).length
             const locked = (character.diagonalChoices ?? []).length
+            const woundable = woundableOf(character)
             return (
               <div key={character.id} className={open ? 'roster-card open' : 'roster-card'}>
-                <button
-                  type="button"
-                  className="roster-summary"
-                  aria-expanded={open}
-                  onClick={() => onToggle(open ? null : character.id)}
-                >
-                  <OrganismThumb organoids={character.organoids} label={character.name} />
-                  <span className="roster-body">
-                    <span className="roster-name-row">
-                      <span className="roster-name">{character.name}</span>
-                      {pending > 0 && <span className="roster-flag">{t('dm.awaiting')}</span>}
-                      <svg
-                        className={open ? 'roster-chevron open' : 'roster-chevron'}
-                        viewBox="0 0 20 20"
-                        width="16"
-                        height="16"
-                        aria-hidden="true"
-                      >
-                        <polyline
-                          points="6 8 10 12 14 8"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                    <span className="roster-stats">
-                      {STAT_COLUMNS.map((column) => (
-                        <span key={column.field} className="roster-stat">
-                          <span className="roster-stat-label">{t(column.label)}</span>
-                          <span className="roster-stat-value">{character[column.field]}</span>
+                <div className="roster-main">
+                  <button
+                    type="button"
+                    className="roster-summary"
+                    aria-expanded={open}
+                    onClick={() => onToggle(open ? null : character.id)}
+                  >
+                    <OrganismThumb organoids={character.organoids} label={character.name} />
+                    <span className="roster-body">
+                      <span className="roster-name-row">
+                        <span className="roster-name">{character.name}</span>
+                        {pending > 0 && <span className="roster-flag">{t('dm.awaiting')}</span>}
+                        <svg
+                          className={open ? 'roster-chevron open' : 'roster-chevron'}
+                          viewBox="0 0 20 20"
+                          width="16"
+                          height="16"
+                          aria-hidden="true"
+                        >
+                          <polyline
+                            points="6 8 10 12 14 8"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </span>
+                      <span className="roster-stats">
+                        {STAT_COLUMNS.map((column) => (
+                          <span key={column.field} className="roster-stat">
+                            <span className="roster-stat-label">{t(column.label)}</span>
+                            <span className="roster-stat-value">{character[column.field]}</span>
+                          </span>
+                        ))}
+                        <span className="roster-stat">
+                          <span className="roster-stat-label">{t('dm.abbr.health')}</span>
+                          <span className="roster-stat-value">
+                            {character.currentHealth}/{character.health}
+                          </span>
                         </span>
-                      ))}
+                      </span>
                     </span>
-                  </span>
-                </button>
+                  </button>
+
+                  {woundable.length > 0 && (
+                    <div className="roster-wounds">
+                      {woundable.map((organoid) => {
+                        const label = t('dm.wound', {
+                          value: organoid.statValue,
+                          x: organoid.x,
+                          y: organoid.y,
+                          current: organoid.currentHealth,
+                          max: organoid.health,
+                        })
+                        let className = 'wound-chip'
+                        if (organoid.currentHealth === 1) className += ' critical'
+                        else if (organoid.currentHealth < organoid.health) className += ' wounded'
+                        return (
+                          <button
+                            key={organoid.id}
+                            type="button"
+                            className={className}
+                            aria-label={label}
+                            title={label}
+                            onClick={() => wound(character.id, organoid.id)}
+                          >
+                            <span className="wound-face">{organoid.statValue}</span>
+                            <span className="wound-count">
+                              {organoid.currentHealth}/{organoid.health}
+                            </span>
+                            <span className="wound-minus">&minus;1</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
 
                 {open && (
                   <div className="roster-detail">

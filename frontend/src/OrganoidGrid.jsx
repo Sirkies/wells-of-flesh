@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { addOrganoid, removeOrganoid, updateOrganoid } from './api'
+import {
+  addOrganoid,
+  adjustOrganoidHealth,
+  removeOrganoid,
+  setOrganoidHealth,
+  updateOrganoid,
+} from './api'
 import { useTranslation } from './i18n/translate'
 import {
   boundsOf,
@@ -54,6 +60,13 @@ export function OrganoidGrid({
     return organoids.some((o) => isNeighbor(o.x, o.y, x, y))
   }
 
+  // The picker remembers which organoid it is for, not a copy of it, so the
+  // breaths it shows follow each refresh. Once that organoid is torn off there
+  // is nothing left to edit and the picker goes with it.
+  const editing = picker?.mode === 'edit' ? organoidAt(picker.x, picker.y) : null
+  const pickerOpen =
+    picker !== null && (picker.mode === 'place' || editing?.id === picker.organoidId)
+
   async function run(action) {
     setPicker(null)
     try {
@@ -62,6 +75,28 @@ export function OrganoidGrid({
     } catch (err) {
       onError(err)
     }
+  }
+
+  /** Like run, but leaves the picker open: damage often comes several taps at a time. */
+  async function runHealth(action) {
+    try {
+      await action()
+      onUpdated()
+    } catch (err) {
+      onError(err)
+    }
+  }
+
+  function commitBreaths(event) {
+    const typed = Number.parseInt(event.target.value, 10)
+    if (Number.isNaN(typed)) {
+      event.target.value = editing.currentHealth
+      return
+    }
+    const value = Math.min(Math.max(typed, 0), editing.health)
+    event.target.value = value
+    if (value === editing.currentHealth) return
+    runHealth(() => setOrganoidHealth(characterId, editing.id, value))
   }
 
   const empties = []
@@ -79,14 +114,14 @@ export function OrganoidGrid({
   }
 
   function openEdit(organoid) {
-    setPicker({ mode: 'edit', organoid, x: organoid.x, y: organoid.y })
+    setPicker({ mode: 'edit', organoidId: organoid.id, x: organoid.x, y: organoid.y })
   }
 
   function choose(face) {
     if (picker.mode === 'place') {
       run(() => addOrganoid(characterId, picker.x, picker.y, face))
     } else {
-      run(() => updateOrganoid(characterId, picker.organoid.id, face))
+      run(() => updateOrganoid(characterId, picker.organoidId, face))
     }
   }
 
@@ -164,6 +199,8 @@ export function OrganoidGrid({
                     stat: t(`stat.${statName}`),
                     x: organoid.x,
                     y: organoid.y,
+                    current: organoid.currentHealth,
+                    max: organoid.health,
                   })}
                   onClick={() => openEdit(organoid)}
                   onKeyDown={(event) => {
@@ -209,6 +246,22 @@ export function OrganoidGrid({
                       />
                     </g>
                   ))}
+                  {/* The red organoid is invulnerable for now, so it carries no count. */}
+                  {!organoid.isRed && (
+                    <g
+                      className={
+                        organoid.currentHealth < organoid.health
+                          ? 'breaths-badge wounded'
+                          : 'breaths-badge'
+                      }
+                    >
+                      <title>{t('breaths.title')}</title>
+                      <rect x={ox - 14} y={oy + HALF - 5} width={28} height={13} rx={6.5} />
+                      <text x={ox} y={oy + HALF + 1.5}>
+                        {organoid.currentHealth}/{organoid.health}
+                      </text>
+                    </g>
+                  )}
                   {bonus > 0 && (
                     <g>
                       <title>{t('grid.strengthened')}</title>
@@ -223,7 +276,7 @@ export function OrganoidGrid({
             })}
 
             {/* The picker sits in a fixed place, so the cell it acts on is marked here. */}
-            {picker && (
+            {pickerOpen && (
               <rect
                 className="board-target"
                 x={cx(picker.x) - HALF - 4}
@@ -238,10 +291,57 @@ export function OrganoidGrid({
         </div>
       </div>
 
-      {picker && (
+      {pickerOpen && (
         <>
           <div className="picker-scrim" onClick={() => setPicker(null)} />
           <div className="face-picker">
+            {editing && !editing.isRed && (
+              <div className="breaths-editor">
+                <div className="face-picker-title">{t('breaths.title')}</div>
+                <div className="breaths-row">
+                  <button
+                    type="button"
+                    className="breaths-step"
+                    aria-label={t('breaths.damage')}
+                    title={t('breaths.damage')}
+                    onClick={() =>
+                      runHealth(() => adjustOrganoidHealth(characterId, editing.id, -1))
+                    }
+                  >
+                    &minus;
+                  </button>
+                  {/* Keyed on the value so a refresh replaces whatever was half-typed. */}
+                  <input
+                    key={`${editing.id}:${editing.currentHealth}`}
+                    className="breaths-input"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    max={editing.health}
+                    defaultValue={editing.currentHealth}
+                    aria-label={t('breaths.value', { max: editing.health })}
+                    onBlur={commitBreaths}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') event.currentTarget.blur()
+                    }}
+                  />
+                  <span className="breaths-max">/ {editing.health}</span>
+                  <button
+                    type="button"
+                    className="breaths-step"
+                    aria-label={t('breaths.heal')}
+                    title={t('breaths.heal')}
+                    disabled={editing.currentHealth >= editing.health}
+                    onClick={() =>
+                      runHealth(() => adjustOrganoidHealth(characterId, editing.id, 1))
+                    }
+                  >
+                    +
+                  </button>
+                </div>
+                <div className="breaths-hint">{t('breaths.hint')}</div>
+              </div>
+            )}
             <div className="face-picker-title">{t('board.pickFace')}</div>
             <div className="face-picker-grid">
               {Object.entries(STAT_BY_NUMBER).map(([number, statName]) => (
@@ -267,11 +367,11 @@ export function OrganoidGrid({
                 </button>
               ))}
             </div>
-            {picker.mode === 'edit' && !picker.organoid.isRed && (
+            {editing && !editing.isRed && (
               <button
                 type="button"
                 className="face-remove"
-                onClick={() => run(() => removeOrganoid(characterId, picker.organoid.id))}
+                onClick={() => run(() => removeOrganoid(characterId, editing.id))}
               >
                 {t('grid.removeOption')}
               </button>
